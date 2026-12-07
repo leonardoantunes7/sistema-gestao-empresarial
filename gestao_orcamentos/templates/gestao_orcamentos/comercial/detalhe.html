@@ -1,0 +1,90 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% load static %}
+{% block titulo %}{{ objeto }}{% endblock %}
+{% block head %}
+<style>.preco-componente { display: block; }</style>
+{% if tipo == "orcamento" %}<link rel="stylesheet" href="{% static 'gestao_orcamentos/orcamento-impressao.css' %}">{% endif %}
+{% endblock %}
+{% block content %}
+    {% if tipo == "orcamento" %}{% include "gestao_orcamentos/comercial/impressao_orcamento.html" %}{% endif %}
+    <div{% if tipo == "orcamento" %} class="orcamento-tela"{% endif %}>
+    {% if tipo != "orcamento" %}{% include "gestao_orcamentos/interface/logo_impressao.html" %}{% endif %}
+    <h1>{{ objeto }} <span class="badge">{{ objeto.get_status_display }}</span></h1>
+    <p class="muted">Criado em {{ objeto.criado_em|date:'d/m/Y H:i' }}{% if tipo == "orcamento" %} · Válido até {{ objeto.validade|date:'d/m/Y' }}{% else %} · Origem: <a href="{% url 'orcamento_detalhe' objeto.orcamento_id %}">{{ objeto.orcamento }}</a>{% endif %}</p>
+    <div class="card">
+        <h2>{{ objeto.cliente_nome }}</h2>
+        <p>{{ objeto.cliente_documento|default:'Documento não informado' }} · {{ objeto.cliente_telefone }}</p>
+        <p class="muted">{{ objeto.cliente_endereco }}</p>
+    </div>
+    <div class="card scroll"><table><thead><tr><th>Descrição</th><th>Unidade</th><th>Quantidade</th><th class="money">Preço unitário</th><th class="money">Total</th></tr></thead><tbody>{% for item in itens %}<tr><td>{{ item.descricao }}</td><td>{{ item.get_unidade_display }}</td><td>{{ item.quantidade|floatformat:'-3' }}</td><td class="money">{% include "gestao_orcamentos/comercial/preco_documento.html" %}</td><td class="money">{% if not item.somente_metragem %}R$ {{ item.total|floatformat:'2g' }}{% endif %}</td></tr>{% endfor %}</tbody>{% if not tem_metragem_sem_preco or tem_itens_com_preco or objeto.frete %}<tfoot><tr><td colspan="4">Subtotal</td><td class="money">R$ {{ objeto.subtotal|floatformat:'2g' }}</td></tr><tr><td colspan="4">Desconto{% if desconto_percentual is not None %} ({{ desconto_percentual|floatformat:"-2" }}%){% endif %}</td><td class="money">− R$ {{ objeto.desconto|floatformat:'2g' }}</td></tr><tr><td colspan="4">Frete</td><td class="money">R$ {{ objeto.frete|floatformat:'2g' }}</td></tr><tr><td colspan="4">{% if tem_metragem_sem_preco %}Total dos itens com preço, com desconto e frete{% else %}Total{% endif %}</td><td class="money total">R$ {{ objeto.total|floatformat:'2g' }}</td></tr></tfoot>{% endif %}</table></div>
+    {% if tem_metragem_sem_preco %}<p class="muted">Há itens registrados apenas pela metragem. Seus valores ficam em branco.</p>{% endif %}
+    {% if objeto.observacoes %}<div class="card"><h2>Observações</h2>{{ objeto.observacoes|linebreaksbr }}</div>{% endif %}
+    <div class="actions">
+        <button type="button" class="secondary" onclick="window.print()">Imprimir / salvar PDF</button>
+    </div>
+    {% if objeto.na_lixeira %}
+        <div class="card no-print">
+            <p>Este documento está na lixeira.</p>
+            <a href="{% url 'lixeira' %}?tipo={{ tipo }}s">Restaurar na lixeira</a>
+        </div>
+    {% elif tipo == "orcamento" %}
+        <div class="card no-print">
+            <h2>Próxima etapa</h2>
+            {% if pedido %}<p>Já convertido em <a href="{% url 'pedido_detalhe' pedido.pk %}">{{ pedido }}</a>. A proposta original permanece preservada.</p>{% else %}
+                {% if objeto.status == "RASCUNHO" %}<p class="muted">Confira os dados antes de emitir. Após emitir, os itens e preços ficam preservados.</p><a class="button secondary"
+                                                                                                                                                               href="{% url 'orcamento_editar' objeto.pk %}">Editar rascunho</a>{% endif %}
+                <form method="post"
+                      action="{% url 'orcamento_acao' objeto.pk %}"
+                      class="actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="versao" value="{{ objeto.versao }}">
+                    {% if objeto.status == "RASCUNHO" and not tem_metragem_sem_preco %}<button name="acao"
+                                                                value="emitir">Emitir orçamento</button>{% endif %}
+                    {% if objeto.status == "EMITIDO" %}<button name="acao" value="aprovar">Registrar aprovação do cliente</button><button class="secondary" name="acao" value="rejeitar">Registrar recusa</button>{% endif %}
+                    {% if objeto.status == "APROVADO" %}<button name="acao"
+                                                                value="converter">Gerar pedido</button>{% endif %}
+                    {% if objeto.status == "RASCUNHO" or objeto.status == "EMITIDO" or objeto.status == "APROVADO" %}<button class="danger"
+                                                                                                                             name="acao"
+                                                                                                                             value="cancelar"
+                                                                                                                             onclick="return confirm('Cancelar este orçamento?')">Cancelar orçamento</button>{% endif %}
+                </form>
+                {% if objeto.status == "APROVADO" %}
+                    <p class="muted">Ao gerar o pedido, os materiais com estoque cadastrado terão baixa automática.</p>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="card">
+            <h2>Entrega</h2>
+            <p>Previsão: {{ objeto.previsao_entrega|date:'d/m/Y'|default:'Não informada' }}</p>
+            {% if objeto.status != "ENTREGUE" and objeto.status != "CANCELADO" %}
+                <form method="post"
+                      action="{% url 'pedido_acao' objeto.pk %}"
+                      class="no-print">{% csrf_token %}{{ form.versao }}{{ form.non_field_errors }}<div class="grid"><div class="field"><label for="{{ form.previsao_entrega.id_for_label }}">Previsão de entrega</label>{{ form.previsao_entrega }}{{ form.previsao_entrega.errors }}</div><div class="field"><label for="{{ form.observacoes.id_for_label }}">Observações do pedido</label>{{ form.observacoes }}{{ form.observacoes.errors }}</div></div><div class="actions"><button name="acao" value="salvar">Salvar informações</button></div></form>
+                <form class="actions no-print"
+                      method="post"
+                      action="{% url 'pedido_acao' objeto.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="versao" value="{{ objeto.versao }}">
+                    {% if objeto.status == "ABERTO" %}<button name="acao" value="EM_PRODUCAO">Iniciar produção</button>{% elif objeto.status == "EM_PRODUCAO" %}<button name="acao" value="PRONTO">Marcar como pronto</button>{% elif objeto.status == "PRONTO" %}<button name="acao" value="ENTREGUE">Registrar entrega</button>{% endif %}
+                    <button name="acao"
+                            value="CANCELADO"
+                            class="danger"
+                            onclick="return confirm('Cancelar este pedido? O orçamento original será preservado.')">Cancelar pedido</button></form>{% endif %}
+                <p class="muted no-print">As situações acompanham o andamento do pedido. Consulte os recebimentos no Financeiro.</p>
+            </div>
+    {% endif %}
+    {% if not objeto.na_lixeira %}
+        <div class="actions no-print">
+            {% if tipo == "pedido" %}
+                <a class="button secondary" href="{% url 'financeiro_detalhe' objeto.pk %}">Recebimentos</a>
+                <a class="button secondary" href="{% url 'historico_cliente' objeto.cliente_id %}">Histórico de compras</a>
+                {% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="pedidos" registro=objeto %}
+            {% else %}
+                {% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="orcamentos" registro=objeto %}
+            {% endif %}
+        </div>
+    {% endif %}
+    <div class="card no-print"><h2>Histórico de acompanhamento</h2>{% for evento in eventos %}<p>{{ evento.criado_em|date:'d/m/Y H:i' }} · {{ evento.usuario|default:'Usuário removido' }}<br>{{ evento.descricao }}</p>{% empty %}<p>Nenhum evento registrado.</p>{% endfor %}</div>
+    </div>
+{% endblock %}

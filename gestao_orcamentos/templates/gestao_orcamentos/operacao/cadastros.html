@@ -1,0 +1,58 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+
+{% block titulo %}Cadastros de materiais{% endblock %}
+{% block area %}Cadastros{% endblock %}
+
+{% block conteudo %}
+<a class="voltar" href="{% url 'materiais' %}">← Materiais e preços</a>
+<header class="cabecalho">
+    <div>
+        <h1>Cadastros de materiais</h1>
+        <p>Gerencie materiais, produtos e tabelas de preços.</p>
+    </div>
+</header>
+
+<section class="painel-bloco" aria-labelledby="titulo-registros">
+    <h2 id="titulo-registros">Registros ativos</h2>
+    <form method="get" class="filtros">
+        <div>
+            <label for="tipo">Tipo de cadastro</label>
+            <select id="tipo" name="tipo">
+                {% for valor, nome in opcoes %}<option value="{{ valor }}"{% if valor == tipo %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="busca">Nome</label>
+            <input type="search" id="busca" name="busca" value="{{ busca }}">
+        </div>
+        <button class="botao" type="submit">Filtrar</button>
+    </form>
+
+    <details class="cadastro-novo"{% if form.errors or editando %} open{% endif %}>
+        <summary>{% if editando %}Editar preço de {{ editando }}{% else %}+ Novo cadastro{% endif %}</summary>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="botao" type="submit">{% if editando %}Salvar preço{% else %}Cadastrar{% endif %}</button>
+        </form>
+    </details>
+
+    <div class="tabela-container" tabindex="0" role="region" aria-labelledby="titulo-registros">
+        <table>
+            <thead><tr><th scope="col">{{ titulo }}</th><th scope="col">Ações</th></tr></thead>
+            <tbody>
+                {% for registro in pagina %}
+                    <tr>
+                        <td>{{ registro }}{% if tipo == "materiais" %} · {{ registro.tabela }}{% endif %}</td>
+                        <td>{% if tipo == "materiais" %}<a href="{% url 'cadastros_materiais' %}?tipo=materiais&amp;editar={{ registro.pk }}">Editar preço</a> {% endif %}{% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro=tipo %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="vazio">Nenhum cadastro encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include "gestao_orcamentos/operacao/paginacao.html" %}
+</section>
+{% endblock %}

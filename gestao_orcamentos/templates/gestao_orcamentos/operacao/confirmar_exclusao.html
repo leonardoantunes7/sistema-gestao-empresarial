@@ -1,0 +1,44 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Excluir permanentemente{% endblock %}
+{% block content %}
+<h1>Excluir permanentemente</h1>
+<div class="card">
+    <h2>{{ registro }}</h2>
+    {% if vinculos %}
+        <p>Estes registros estão vinculados ao pedido. Resolva cada um para concluir a exclusão.</p>
+        <div class="scroll">
+            <table>
+                <thead><tr><th>Registro vinculado</th><th>Situação</th><th>Ação</th></tr></thead>
+                <tbody>
+                {% for vinculo in vinculos %}
+                    <tr>
+                        <td>{{ vinculo.registro }}<br><small>{{ vinculo.tipo }}</small></td>
+                        <td>{% if vinculo.na_lixeira %}Na lixeira{% else %}Ativo no sistema{% endif %}</td>
+                        <td>
+                            {% if vinculo.url %}
+                                <a class="button secondary" href="{{ vinculo.url }}">Revisar exclusão</a>
+                            {% elif vinculo.na_lixeira %}
+                                Um usuário com permissão pode excluir este registro.
+                            {% else %}
+                                Restaure o pedido e envie este registro à lixeira.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="actions"><a class="button secondary" href="{{ retorno }}">Voltar à lixeira</a></div>
+    {% else %}
+        <p>Ao confirmar, o registro sairá do Sistema de Gestão. Uma cópia em arquivo JSON irá para a Lixeira do Windows.</p>
+        <p>Ao restaurar essa cópia pelo Windows, você recupera o arquivo para consulta.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button type="submit" name="confirmar" value="sim" class="danger">Confirmar exclusão</button>
+                <a class="button secondary" href="{{ retorno }}">Cancelar</a>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

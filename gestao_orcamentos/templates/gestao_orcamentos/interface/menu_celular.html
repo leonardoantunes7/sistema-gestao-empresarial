@@ -1,0 +1,22 @@
+{% with rota_atual=request.resolver_match.url_name %}
+<nav class="gestao-menu-celular no-print" aria-label="Navegação no celular">
+    {% include "gestao_orcamentos/interface/link_menu.html" with rota="painel" icone="painel" rotulo="Painel" %}
+    {% include "gestao_orcamentos/interface/link_menu.html" with rota="orcamentos" icone="documento" rotulo="Orçamentos" rotas_relacionadas="orcamento_novo orcamento_editar orcamento_detalhe" %}
+    {% include "gestao_orcamentos/interface/link_menu.html" with rota="estoque" icone="caixa" rotulo="Estoque" rotas_relacionadas="estoque_detalhe estoque_saldos" %}
+    <details>
+        <summary>{% include "gestao_orcamentos/interface/icone.html" with icone="mais" only %}<span>Mais</span></summary>
+        <div class="gestao-menu-opcoes">
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="pedidos" icone="caixa" rotulo="Pedidos" rotas_relacionadas="pedido_detalhe" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="producao" icone="producao" rotulo="Produção" rotas_relacionadas="ordem_detalhe" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="financeiro" icone="financeiro" rotulo="Financeiro" rotas_relacionadas="financeiro_detalhe despesas" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="contas_fornecedores" icone="financeiro" rotulo="Contas a pagar" rotas_relacionadas="conta_fornecedor" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="relatorios_financeiros" icone="documento" rotulo="Relatórios financeiros" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="atendimento" icone="clientes" rotulo="Clientes" rotas_relacionadas="cadastro_cliente editar_cliente" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="fornecedores" icone="fornecedores" rotulo="Fornecedores" rotas_relacionadas="cadastro_fornecedor editar_fornecedor" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="materiais" icone="materiais" rotulo="Materiais e preços" rotas_relacionadas="cadastros_materiais importar_precos" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="lixeira" icone="lixeira" rotulo="Lixeira" rotas_relacionadas="lixeira_exclusao_permanente" %}
+            {% include "gestao_orcamentos/conta/sair.html" with classe="botao botao-secundario secondary" %}
+        </div>
+    </details>
+</nav>
+{% endwith %}

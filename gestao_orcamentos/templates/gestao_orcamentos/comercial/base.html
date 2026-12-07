@@ -1,0 +1,33 @@
+{% load i18n static %}
+{% language 'pt-br' %}
+    <!DOCTYPE html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block titulo %}Comercial{% endblock %} | Sistema de Gestão</title>
+    <style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#edf3fc;font:15px Arial,sans-serif}main{max-width:1440px;margin:auto;padding:28px}nav{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid #343d4c}a{color:#8fc4ff}nav a{text-decoration:none;padding:10px;background:#1b2029;border-radius:8px}h1{font-size:30px;margin:28px 0 8px}h2{font-size:20px}p{line-height:1.6}.muted{color:#aeb8c8}.card{background:#1b2029;border:1px solid #343d4c;border-radius:12px;padding:22px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.field label{display:block;font-weight:bold;margin-bottom:8px}input,select,textarea{width:100%;font:inherit;color:#edf3fc;background:#101318;border:1px solid #465269;border-radius:7px;padding:10px}input[type=checkbox]{width:auto}button,.button{display:inline-block;font:inherit;font-weight:bold;background:#087cff;border:0;color:#fff;padding:12px 16px;border-radius:8px;cursor:pointer;text-decoration:none}.secondary{background:#344155}.danger{background:#823442}button:hover,.button:hover{filter:brightness(1.15)}:focus-visible{outline:3px solid #8fc4ff;outline-offset:3px}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.actions form{margin:0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #343d4c;text-align:left;vertical-align:top}th{background:#17385c}td.money,th.money{text-align:right;white-space:nowrap}.badge{display:inline-block;padding:6px 10px;border-radius:6px;background:#17385c;color:#b8dcff}.message{padding:16px;border-radius:8px;border:1px solid #42658c;background:#14283e;margin-top:16px}.message.error,.errorlist{color:#ffd0d5}.errorlist{line-height:1.5}small{display:block;color:#aeb8c8;margin-top:7px}tfoot{font-weight:bold}.total{font-size:24px;color:#8fc4ff}.item-row select{min-width:260px}.item-row input{min-width:110px}.item-row input[type=checkbox]{min-width:0}.empty{text-align:center;padding:32px}.print-only{display:none}@media(max-width:750px){main{padding:14px}.grid{grid-template-columns:1fr}h1{font-size:25px}.card{padding:15px}}@media print{body{background:#fff;color:#111}main{padding:0;max-width:none}nav,.no-print,button,.actions,.message{display:none!important}.print-only{display:block}.card{border:1px solid #bbb;background:#fff;break-inside:avoid}th{background:#eee;color:#111}td,th{border-color:#bbb}.muted,.total{color:#333}a{color:#111;text-decoration:none}.scroll{overflow:visible}}
+nav .form-sair{margin:0 0 0 auto}nav .form-sair button{padding:10px 16px}
+@media screen and (max-width: 600px) {
+    main { padding: .75rem; }
+    nav { gap: .35rem; padding-bottom: .65rem; }
+    nav .form-sair { margin-left: 0; }
+    main nav a, main nav .form-sair button { padding: .6rem .7rem; }
+    main :is(h1, h2, p, .field) { min-width: 0; overflow-wrap: anywhere; }
+    main :is(input, select, textarea) { min-width: 0; max-width: 100%; font-size: 16px; }
+    .card { padding: .8rem; }
+    .scroll { max-width: 100%; }
+}
+    </style>
+    <link rel="stylesheet" href="{% static 'gestao_orcamentos/painel.css' %}">
+    {% block head %}{% endblock %}
+        {% include "gestao_orcamentos/interface/pwa.html" %}
+</head>
+    <body>
+        <main>
+            <nav class="no-print gestao-menu-comercial" aria-label="Navegação principal"><a href="{% url 'painel' %}">Painel</a><a href="{% url 'orcamentos' %}">Orçamentos</a><a href="{% url 'pedidos' %}">Pedidos</a><a href="{% url 'materiais' %}">Materiais</a><a href="{% url 'atendimento' %}">Clientes</a><a href="{% url 'producao' %}">Produção</a><a href="{% url 'estoque' %}">Estoque</a><a href="{% url 'financeiro' %}">Financeiro</a><a href="{% url 'fornecedores' %}">Fornecedores</a><a href="{% url 'lixeira' %}">Lixeira</a>{% include "gestao_orcamentos/conta/sair.html" with classe="secondary" %}</nav>
+            {% for message in messages %}<div role="status"
+                                              class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+        {% include "gestao_orcamentos/interface/menu_celular.html" %}
+    {% block scripts %}{% endblock %}
+    </body>
+    </html>
+{% endlanguage %}

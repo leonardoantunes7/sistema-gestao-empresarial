@@ -1,0 +1,31 @@
+{% extends "gestao_orcamentos/conta/base.html" %}
+
+{% block titulo %}Redefinir senha{% endblock %}
+{% block cabecalho %}Redefinir senha{% endblock %}
+
+{% block conteudo %}
+{% if validlink %}
+    <p class="subtitulo">Escolha uma nova senha para sua conta.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="campo">
+            <label for="{{ form.new_password1.id_for_label }}">Nova senha</label>
+            {{ form.new_password1 }}
+            {% if form.new_password1.help_text %}
+                <div class="ajuda" id="{{ form.new_password1.auto_id }}_helptext">{{ form.new_password1.help_text }}</div>
+            {% endif %}
+            {{ form.new_password1.errors }}
+        </div>
+        <div class="campo">
+            <label for="{{ form.new_password2.id_for_label }}">Confirme a nova senha</label>
+            {{ form.new_password2 }}
+            {{ form.new_password2.errors }}
+        </div>
+        <button class="botao" type="submit">Salvar nova senha</button>
+    </form>
+{% else %}
+    <p class="subtitulo">Este link é inválido, já foi usado ou expirou.</p>
+    <p class="entrada-link"><a href="{% url 'recuperar_senha' %}">Solicitar outro link</a></p>
+{% endif %}
+{% endblock %}

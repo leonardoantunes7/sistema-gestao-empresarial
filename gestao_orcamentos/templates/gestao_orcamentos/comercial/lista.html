@@ -1,0 +1,16 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}{% if tipo == "pedidos" %}Pedidos{% else %}Orçamentos{% endif %}{% endblock %}
+{% block content %}
+    <h1>{% if tipo == "pedidos" %}Pedidos{% else %}Orçamentos{% endif %}</h1>
+    <p class="muted">{% if tipo == "pedidos" %}Acompanhe os pedidos gerados a partir dos orçamentos aprovados.{% else %}Prepare propostas, confira os valores e acompanhe a aprovação.{% endif %}</p>
+    <div class="actions"><a href="{% url 'orcamento_novo' %}" class="button">Novo orçamento</a></div>
+    <form method="get" class="card"><div class="grid"><div class="field"><label for="busca">Cliente ou número</label><input id="busca" name="busca" value="{{ busca }}"></div><div class="field"><label for="status">Situação</label><select id="status" name="status"><option value="">Todas</option>{% for codigo,nome in situacoes %}<option value="{{ codigo }}" {% if codigo == status %}selected{% endif %}>{{ nome }}</option>{% endfor %}</select></div><div class="actions"><button>Pesquisar</button><a href="{% if tipo == 'pedidos' %}{% url 'pedidos' %}{% else %}{% url 'orcamentos' %}{% endif %}">Limpar</a></div></div></form>
+    <div class="card scroll"><table><thead><tr><th>Número</th><th>Cliente</th><th>Situação</th><th>{% if tipo == "pedidos" %}Previsão de entrega{% else %}Validade{% endif %}</th><th class="money">Total</th><th>Ações</th></tr></thead><tbody>
+        {% for item in pagina %}<tr><td>{% if tipo == "pedidos" %}PED{% else %}ORC{% endif %}-{{ item.pk }}</td><td>{{ item.cliente_nome }}</td><td><span class="badge">{{ item.get_status_display }}</span></td><td>{% if tipo == "pedidos" %}{{ item.previsao_entrega|date:'d/m/Y'|default:'Não informada' }}{% else %}{{ item.validade|date:'d/m/Y' }}{% endif %}</td><td class="money">{% if item.tem_metragem_sem_preco %}Preço pendente{% else %}R$ {{ item.total|floatformat:'2g' }}{% endif %}</td><td><a href="{% if tipo == 'pedidos' %}{% url 'pedido_detalhe' item.pk %}{% else %}{% url 'orcamento_detalhe' item.pk %}{% endif %}">Ver detalhes</a>
+            {% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro=tipo registro=item %}
+        </td></tr>{% empty %}<tr><td colspan="6" class="empty">Nenhum registro encontrado.</td></tr>{% endfor %}
+        </tbody>
+        </table>
+    </div>
+    <div class="actions">{% if pagina.has_previous %}<a href="?busca={{ busca|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?busca={{ busca|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ pagina.next_page_number }}">Próxima</a>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "gestao_orcamentos/conta/base.html" %}
+
+{% block titulo %}Solicitação recebida{% endblock %}
+{% block cabecalho %}Solicitação recebida{% endblock %}
+
+{% block conteudo %}
+<p class="subtitulo">Se o e-mail informado estiver vinculado a uma conta ativa, você receberá um link para redefinir a senha. Confira também a pasta de spam.</p>
+<p class="entrada-link"><a href="{% url 'login' %}">← Voltar ao login</a></p>
+{% endblock %}

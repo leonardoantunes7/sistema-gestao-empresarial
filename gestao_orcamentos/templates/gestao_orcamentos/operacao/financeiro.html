@@ -1,0 +1,22 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Financeiro{% endblock %}
+{% block content %}
+<h1>Financeiro</h1>
+<p><a class="btn" href="{% url 'contas_fornecedores' %}">Contas a pagar</a> · <a class="btn" href="{% url 'despesas' %}">Despesas</a>
+    <a class="btn" href="{% url 'relatorios_financeiros' %}">Relatórios financeiros</a>
+</p>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Recebido</th><th>Situação do pagamento</th></tr></thead>
+        <tbody>
+        {% for pedido in pedidos %}
+        <tr>
+            <td><a href="{% url 'financeiro_detalhe' pedido.pk %}">{{ pedido }}</a></td><td>{{ pedido.cliente_nome }}</td>
+            <td>R$ {{ pedido.total|floatformat:"2g" }}</td><td>R$ {{ pedido.recebido|floatformat:"2g" }}</td>
+            <td>{% if pedido.recebido >= pedido.total %}Quitado{% elif pedido.recebido %}Parcial{% else %}A receber{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5">Nenhum pedido disponível para recebimento.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}{% if objeto %}Editar {{ objeto }}{% else %}Novo orçamento{% endif %}{% endblock %}
+{% block head %}
+<style>
+.campo-trechos, .modo-preco label { display: block; margin: .6rem 0 .3rem; }
+.item-row .modo-preco select { min-width: 0; }
+.item-row input::placeholder { color: #c2d5eb; opacity: 1; }
+@media screen and (max-width: 600px) {
+    .itens-edicao thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .itens-edicao table, .itens-edicao tbody { display: block; }
+    .itens-edicao .item-row { display: grid; gap: .65rem; margin-bottom: .75rem; padding: .75rem; border: 1px solid #465269; border-radius: .55rem; }
+    .itens-edicao td { display: block; min-width: 0; padding: 0; border: 0; }
+    .itens-edicao td::before { content: attr(data-campo); display: block; margin-bottom: .25rem; }
+    .itens-edicao .item-row :is(select, input) { min-width: 0; }
+}
+</style>
+{% endblock %}
+{% block content %}
+    <h1>{% if objeto %}Editar {{ objeto }}{% else %}Novo orçamento{% endif %}</h1><p class="muted">Salve o rascunho para conferir os totais antes de emitir a proposta.</p>
+    <form method="post">{% csrf_token %}{{ form.versao }}
+        <div class="card">{{ form.non_field_errors }}<div class="grid">{% for field in form.visible_fields %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}</div></div>
+        <div class="card">
+            <h2>Materiais e produtos</h2>
+            <p class="muted">Quantidade em metros aceita até 3 casas decimais. Produtos por unidade exigem número inteiro. Se houver trechos, informe as medidas separadas por +. O preço negociado é opcional. Em branco, vale o modo do cadastro.</p>
+            {{ formset.management_form }}{{ formset.non_form_errors }}<div class="scroll itens-edicao"><table><thead><tr><th>Material / especificação</th><th>Quantidade</th><th>Preço unitário (R$)</th><th>Excluir</th></tr></thead><tbody id="itens">{% for linha in formset %}<tr class="item-row"><td data-campo="Material / especificação">{{ linha.material }}{{ linha.material.errors }}{{ linha.non_field_errors }}</td><td data-campo="Quantidade">{{ linha.quantidade }}{{ linha.quantidade.errors }}<label class="campo-trechos" for="{{ linha.trechos.id_for_label }}">Trechos opcionais (m)</label>{{ linha.trechos }}{{ linha.trechos.errors }}</td>{% include "gestao_orcamentos/comercial/preco_item.html" %}<td data-campo="Excluir">{{ linha.DELETE }}</td></tr>{% endfor %}</tbody></table></div>
+            <div class="actions">
+                <button type="button" id="adicionar" class="secondary">Adicionar item</button>
+            </div>
+            <small>Os totais são calculados no servidor ao salvar: itens − desconto + frete. Marque Excluir para remover uma linha. Limite: 100 itens.</small>
+        </div>
+        <div class="actions"><button type="submit">Salvar rascunho e calcular</button><a href="{% if objeto %}{% url 'orcamento_detalhe' objeto.pk %}{% else %}{% url 'orcamentos' %}{% endif %}"
+                                                                                         class="button secondary">Cancelar</a></div></form>
+    <template id="item-vazio">
+        <tr class="item-row">
+            <td data-campo="Material / especificação">{{ formset.empty_form.material }}</td>
+            <td data-campo="Quantidade">{{ formset.empty_form.quantidade }}<label class="campo-trechos" for="{{ formset.empty_form.trechos.id_for_label }}">Trechos opcionais (m)</label>{{ formset.empty_form.trechos }}</td>
+            {% include "gestao_orcamentos/comercial/preco_item.html" with linha=formset.empty_form %}
+            <td data-campo="Excluir">{{ formset.empty_form.DELETE }}</td>
+        </tr>
+    </template>
+{% endblock %}
+{% block scripts %}
+    <script>
+const itens = document.getElementById("itens");
+const formatoPreco = new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
+
+function mostrarCobranca(linha) {
+    const material = linha.querySelector('[name$="-material"]');
+    const modo = linha.querySelector('[name$="-modo_preco"]');
+    const preco = linha.querySelector('[name$="-preco_unitario"]');
+    const referencia = linha.querySelector(".preco-referencia");
+    const dados = material.selectedOptions[0]?.dataset ?? {};
+    const cond = dados.cond === "true";
+    modo.closest(".modo-preco").hidden = !cond;
+    if (!cond) modo.value = "";
+
+    const soMetragem = modo.value === "MEDIDA";
+    const cadastroSoMetragem = !modo.value && dados.soMetragem === "true";
+    preco.disabled = soMetragem;
+    preco.hidden = soMetragem;
+    preco.placeholder = "";
+    referencia.textContent = "";
+    if (soMetragem) {
+        referencia.textContent = "Somente metragem";
+    } else if (modo.value === "PECA_METRO") {
+        referencia.textContent = `Preço fixo da peça: R$ ${formatoPreco.format(Number(dados.preco))}. Digite o valor adicional por metro.`;
+        preco.placeholder = "Ex.: 1,00";
+    } else if (modo.value === "METRO") {
+        referencia.textContent = "Digite o valor que deseja cobrar por metro.";
+        preco.placeholder = "Ex.: 1,00";
+    } else if (cadastroSoMetragem) {
+        preco.placeholder = "Sem preço fixo";
+        referencia.textContent = "Em branco, soma só a metragem.";
+    } else if (dados.preco !== undefined) {
+        preco.placeholder = formatoPreco.format(Number(dados.preco));
+        referencia.textContent = dados.unidade === "METRO" ? "Preço cadastrado por metro" : "Preço cadastrado por unidade";
+    }
+}
+
+itens.querySelectorAll(".item-row").forEach(mostrarCobranca);
+itens.addEventListener("change", (evento) => {
+    if (evento.target.matches('[name$="-material"], [name$="-modo_preco"]')) {
+        mostrarCobranca(evento.target.closest(".item-row"));
+    }
+});
+
+document.getElementById("adicionar").addEventListener("click", () => {
+    const total = document.getElementById("id_itens-TOTAL_FORMS");
+    const numero = Number(total.value);
+    if (numero >= 100) {
+        alert("Limite de 100 linhas.");
+        return;
+    }
+    const html = document.getElementById("item-vazio").innerHTML.replaceAll("__prefix__", String(numero));
+    itens.insertAdjacentHTML("beforeend", html);
+    total.value = numero + 1;
+    mostrarCobranca(itens.lastElementChild);
+});
+    </script>
+{% endblock %}

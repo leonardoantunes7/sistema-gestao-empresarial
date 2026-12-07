@@ -1,0 +1,380 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+
+{% block titulo %}{% if modo_edicao %}Editar fornecedor{% else %}Novo fornecedor{% endif %}{% endblock %}
+{% block area %}Cadastros{% endblock %}
+
+{% block conteudo %}
+<div class="formulario-cadastro">
+    <a class="voltar" href="{% url 'fornecedores' %}">← Fornecedores</a>
+    <header class="cabecalho">
+        <div>
+            <h1>{% if modo_edicao %}Editar fornecedor{% else %}Novo fornecedor{% endif %}</h1>
+            <p>Campos com * são obrigatórios.</p>
+        </div>
+    </header>
+    <div class="painel-bloco">
+<form method="POST" id="formFornecedor">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="erros-gerais" role="alert">
+            {% for erro in form.non_field_errors %}
+                <p>{{ erro }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h2>Dados do fornecedor</h2>
+
+        <div class="grade-campos">
+        {% for campo in form %}
+            <div class="campo{% if campo.name == 'observacoes' %} campo-largo{% endif %} {% if campo.errors %}campo-com-erro{% endif %}">
+
+                <label for="{{ campo.id_for_label }}">
+                    {% if campo.name == 'cpf_cnpj' %}CPF ou CNPJ{% elif campo.name == 'cep' %}CEP{% else %}{{ campo.label }}{% endif %}
+                    {% if campo.field.required %}*{% endif %}
+                </label>
+
+                {{ campo }}
+
+                {% if campo.name == 'cep' %}
+                    <p class="ajuda">
+                        Digite o CEP para preencher o endereço automaticamente.
+                    </p>
+                    <p id="mensagemCep" class="mensagem" aria-live="polite"></p>
+                {% endif %}
+
+                {% if campo.name == 'cpf_cnpj' %}
+                    <small id="mensagemDocumento" class="mensagem" aria-live="polite"></small>
+                {% endif %}
+
+                {% if campo.name == 'telefone' %}
+                    <small id="mensagemTelefone" class="mensagem" aria-live="polite"></small>
+                {% endif %}
+
+                {% if campo.help_text %}
+                    <p class="ajuda">{{ campo.help_text }}</p>
+                {% endif %}
+
+                {% for erro in campo.errors %}
+                    <small class="erro-django" role="alert">
+                        {{ erro }}
+                    </small>
+                {% endfor %}
+
+            </div>
+        {% endfor %}
+        </div>
+
+        <div class="botoes">
+            <button type="submit" class="salvar">
+                {% if modo_edicao %}
+                    Salvar alterações
+                {% else %}
+                    Salvar fornecedor
+                {% endif %}
+            </button>
+
+            <a href="{% url 'fornecedores' %}" class="cancelar">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const formulario = document.getElementById('formFornecedor');
+
+    function numeros(valor) {
+        return valor.replace(/\D/g, '');
+    }
+
+    function mensagem(id, texto, valido) {
+        const elemento = document.getElementById(id);
+
+        if (!elemento) return;
+
+        elemento.textContent = texto;
+        elemento.className = 'mensagem ' +
+            (valido ? 'valido' : 'invalido');
+    }
+
+    // ==========================================
+    // VALIDAÇÃO DE CPF
+    // ==========================================
+
+    function validarCPF(cpf) {
+        if (cpf.length !== 11) return false;
+        if (/^(\d)\1+$/.test(cpf)) return false;
+
+        let soma = 0;
+
+        for (let i = 0; i < 9; i++) {
+            soma += Number(cpf[i]) * (10 - i);
+        }
+
+        let digito1 = (soma * 10) % 11;
+        if (digito1 === 10) digito1 = 0;
+
+        if (digito1 !== Number(cpf[9])) return false;
+
+        soma = 0;
+
+        for (let i = 0; i < 10; i++) {
+            soma += Number(cpf[i]) * (11 - i);
+        }
+
+        let digito2 = (soma * 10) % 11;
+        if (digito2 === 10) digito2 = 0;
+
+        return digito2 === Number(cpf[10]);
+    }
+
+    // ==========================================
+    // VALIDAÇÃO DE CNPJ - CORRIGIDA
+    // ==========================================
+
+    function validarCNPJ(cnpj) {
+        if (cnpj.length !== 14) return false;
+        if (/^(\d)\1+$/.test(cnpj)) return false;
+
+        function digito(base, pesos) {
+
+            // Converte a string em array para usar reduce()
+            const soma = Array.from(base).reduce(
+                (total, numero, indice) =>
+                    total + Number(numero) * pesos[indice],
+                0
+            );
+
+            const resto = soma % 11;
+            return resto < 2 ? 0 : 11 - resto;
+        }
+
+        const primeiro = digito(
+            cnpj.slice(0, 12),
+            [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        );
+
+        const segundo = digito(
+            cnpj.slice(0, 13),
+            [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        );
+
+        return primeiro === Number(cnpj[12]) &&
+               segundo === Number(cnpj[13]);
+    }
+
+    // ==========================================
+    // DOCUMENTO CPF/CNPJ
+    // ==========================================
+
+    const documento = document.getElementById('id_cpf_cnpj');
+
+    function validarDocumento() {
+        if (!documento) return true;
+
+        const valor = numeros(documento.value);
+
+        if (!valor) {
+            mensagem('mensagemDocumento', '', true);
+            return !documento.required;
+        }
+
+        const valido = valor.length === 11
+            ? validarCPF(valor)
+            : valor.length === 14 && validarCNPJ(valor);
+
+        mensagem(
+            'mensagemDocumento',
+            valido ? 'Documento válido!' : 'CPF/CNPJ inválido.',
+            valido
+        );
+
+        return valido;
+    }
+
+    if (documento) {
+        documento.addEventListener('input', function() {
+            let valor = numeros(this.value).slice(0, 14);
+
+            if (valor.length <= 11) {
+                valor = valor
+                    .replace(/(\d{3})(\d)/, '$1.$2')
+                    .replace(/(\d{3})(\d)/, '$1.$2')
+                    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            } else {
+                valor = valor
+                    .replace(/^(\d{2})(\d)/, '$1.$2')
+                    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                    .replace(/(\d{4})(\d)/, '$1-$2');
+            }
+
+            this.value = valor;
+            validarDocumento();
+        });
+    }
+
+    // ==========================================
+    // TELEFONE
+    // ==========================================
+
+    const telefone = document.getElementById('id_telefone');
+
+    function validarTelefone() {
+        if (!telefone) return true;
+
+        const valor = numeros(telefone.value);
+
+        if (!valor) {
+            mensagem(
+                'mensagemTelefone',
+                telefone.required ? 'Telefone obrigatório.' : '',
+                !telefone.required
+            );
+            return !telefone.required;
+        }
+
+        const valido = valor.length === 10 || valor.length === 11;
+
+        mensagem(
+            'mensagemTelefone',
+            valido ? 'Formato completo.' : 'Informe DDD e número.',
+            valido
+        );
+
+        return valido;
+    }
+
+    if (telefone) {
+        telefone.addEventListener('input', function() {
+            let valor = numeros(this.value).slice(0, 11);
+
+            if (valor.length > 10) {
+                valor = valor.replace(
+                    /^(\d{2})(\d{5})(\d{1,4})$/,
+                    '($1) $2-$3'
+                );
+            } else if (valor.length > 6) {
+                valor = valor.replace(
+                    /^(\d{2})(\d{4})(\d{1,4})$/,
+                    '($1) $2-$3'
+                );
+            } else if (valor.length > 2) {
+                valor = valor.replace(
+                    /^(\d{2})(\d)/,
+                    '($1) $2'
+                );
+            }
+
+            this.value = valor;
+            validarTelefone();
+        });
+    }
+
+    // ==========================================
+    // CEP - VIACEP
+    // ==========================================
+
+    const campoCep = document.getElementById('id_cep');
+
+    if (campoCep) {
+        campoCep.addEventListener('input', function() {
+            let valor = numeros(this.value).slice(0, 8);
+
+            if (valor.length > 5) {
+                valor = valor.replace(
+                    /^(\d{5})(\d{1,3})$/,
+                    '$1-$2'
+                );
+            }
+
+            this.value = valor;
+        });
+
+        campoCep.addEventListener('blur', consultarCep);
+    }
+
+    async function consultarCep() {
+        if (!campoCep) return;
+
+        const cep = numeros(campoCep.value);
+        const aviso = document.getElementById('mensagemCep');
+
+        if (!cep) {
+            if (aviso) aviso.textContent = '';
+            return;
+        }
+
+        if (cep.length !== 8) {
+            mensagem('mensagemCep', 'CEP deve ter 8 números.', false);
+            return;
+        }
+
+        if (aviso) aviso.textContent = 'Consultando CEP...';
+
+        try {
+            const resposta = await fetch(
+                `https://viacep.com.br/ws/${cep}/json/`
+            );
+
+            if (!resposta.ok) throw new Error();
+
+            const dados = await resposta.json();
+
+            if (dados.erro) {
+                mensagem('mensagemCep', 'CEP não encontrado.', false);
+                return;
+            }
+
+            const campos = {
+                id_logradouro: dados.logradouro,
+                id_bairro: dados.bairro,
+                id_cidade: dados.localidade,
+                id_estado: dados.uf
+            };
+
+            for (const [id, valor] of Object.entries(campos)) {
+                const elemento = document.getElementById(id);
+
+                if (elemento) {
+                    elemento.value = valor || '';
+                }
+            }
+
+            mensagem(
+                'mensagemCep',
+                'Endereço preenchido com sucesso!',
+                true
+            );
+
+        } catch (erro) {
+            mensagem(
+                'mensagemCep',
+                'Não foi possível consultar o CEP.',
+                false
+            );
+        }
+    }
+
+    // ==========================================
+    // VALIDAÇÃO ANTES DE SALVAR
+    // ==========================================
+
+    formulario.addEventListener('submit', function(event) {
+        const documentoValido = validarDocumento();
+        const telefoneValido = validarTelefone();
+
+        if (!documentoValido || !telefoneValido) {
+            event.preventDefault();
+
+            alert('Confira os campos antes de salvar.');
+        }
+    });
+</script>
+{% endblock %}

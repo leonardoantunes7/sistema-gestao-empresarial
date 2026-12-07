@@ -1,0 +1,122 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+{% load i18n %}
+
+{% block titulo %}Materiais e preços{% endblock %}
+{% block area %}Cadastros{% endblock %}
+
+{% block conteudo %}
+{% language 'pt-br' %}
+<header class="cabecalho">
+    <div>
+        <h1>Materiais e preços</h1>
+        <p>Consulte valores por especificação da chapa e por produto.</p>
+    </div>
+    <div class="acoes">
+        <a href="{% url 'lixeira' %}?tipo=materiais" class="botao botao-secundario">Abrir lixeira</a>
+        <a href="{% url 'importar_precos' %}" class="botao botao-secundario">Importar preços</a>
+        <a href="{% url 'cadastros_materiais' %}" class="botao">Gerenciar cadastros</a>
+    </div>
+</header>
+
+<section class="painel-bloco" aria-labelledby="titulo-tabela">
+    <h2 id="titulo-tabela">Tabela comercial</h2>
+    <form method="get" class="pesquisa" role="search">
+        <input type="search" name="busca" value="{{ busca }}" placeholder="Material, CT ou tabela" aria-label="Pesquisar materiais">
+        <button type="submit" class="botao">Pesquisar</button>
+        {% if busca %}<a class="botao botao-secundario" href="{% url 'materiais' %}">Limpar busca</a>{% endif %}
+    </form>
+    <div class="tabela-container"
+         tabindex="0"
+         role="region"
+         aria-label="Tabela de materiais e preços">
+
+        <table class="tabela-precos">
+            <thead>
+                <tr>
+                    <th scope="col">CT</th>
+
+                    {% for tipo in tipos_chapa %}
+                        <th scope="col">
+                            {{ tipo }}
+                        </th>
+                    {% endfor %}
+
+                    <th scope="col" class="separador">
+                        Produto
+                    </th>
+
+                    <th scope="col">
+                        Preço
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for produto in produtos %}
+                    <tr>
+                        {% with indice=forloop.counter0 %}
+
+                            {% for linha in linhas_chapas %}
+
+                                {% if forloop.counter0 == indice %}
+
+                                    <td class="ct">
+                                        {{ linha.ct }}
+                                    </td>
+
+                                    {% for valor in linha.valores %}
+                                        <td>
+                                            {% if valor is not None %}
+                                                R$ {{ valor|floatformat:"2g" }}
+                                            {% else %}
+                                                <span class="sem-preco">
+                                                    —
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            {% if indice >= linhas_chapas|length %}
+
+                                <td class="celula-vazia"></td>
+
+                                {% for tipo in tipos_chapa %}
+                                    <td class="celula-vazia"></td>
+                                {% endfor %}
+
+                            {% endif %}
+
+                        {% endwith %}
+
+                        <td class="produto separador">
+                            {{ produto.nome }}
+                        </td>
+
+                        <td class="preco-produto">
+                            {% if produto.preco_atual is not None %}
+                                R$ {{ produto.preco_atual|floatformat:"2g" }}
+                            {% else %}
+                                <span class="sem-preco">
+                                    —
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="legenda">
+        Chapas e condutores são cobrados por metro.
+        Demais produtos são cobrados por unidade.
+        CT representa a especificação do material,
+        não a quantidade de metros.
+    </p>
+</section>
+{% endlanguage %}
+{% endblock %}

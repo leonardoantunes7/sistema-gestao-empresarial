@@ -1,0 +1,22 @@
+{% extends "gestao_orcamentos/conta/base.html" %}
+
+{% block titulo %}Recuperar senha{% endblock %}
+{% block cabecalho %}Recuperar senha{% endblock %}
+
+{% block conteudo %}
+{% if recuperacao_disponivel %}
+    <p class="subtitulo">Informe o e-mail cadastrado no seu usuário para receber um link de redefinição.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="campo">
+            <label for="{{ form.email.id_for_label }}">E-mail</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+        </div>
+        <button class="botao" type="submit">Enviar link</button>
+    </form>
+{% else %}
+    <p class="subtitulo">A recuperação por e-mail está indisponível. Fale com o administrador do sistema.</p>
+{% endif %}
+<p class="entrada-link"><a href="{% url 'login' %}">← Voltar ao login</a></p>
+{% endblock %}

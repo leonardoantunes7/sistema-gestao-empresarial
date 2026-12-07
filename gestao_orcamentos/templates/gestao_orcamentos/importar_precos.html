@@ -1,0 +1,74 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+
+{% block titulo %}Importar preços{% endblock %}
+{% block area %}Cadastros{% endblock %}
+
+{% block conteudo %}
+<a href="{% url 'materiais' %}" class="voltar">← Materiais e preços</a>
+<header class="cabecalho">
+    <div>
+        <h1>Importar tabela de preços</h1>
+        <p>Tabela de destino: {{ nome_tabela }}.</p>
+    </div>
+</header>
+<div class="importacao">
+{% if erro and not form.arquivo.errors %}
+    <div class="aviso error" role="alert">{{ erro }}</div>
+{% endif %}{% if resultado %}
+<section class="painel-bloco" aria-labelledby="titulo-resultado">
+<h2 id="titulo-resultado">Importação concluída</h2>
+<div class="aviso success" role="status">Importação nº {{ resultado.id }}: {{ resultado.nome_arquivo }}. O backup foi verificado e os itens foram registrados.</div>
+<div class="resumo">
+<div class="indicador"><span>Total de itens</span><strong>{{ resultado.total }}</strong></div>
+<div class="indicador"><span>Materiais novos</span><strong>{{ resultado.novos }}</strong></div>
+<div class="indicador"><span>Preços alterados</span><strong>{{ resultado.alterados }}</strong></div>
+<div class="indicador"><span>Preços iguais</span><strong>{{ resultado.iguais }}</strong></div>
+</div>
+<div class="acoes"><a href="{% url 'materiais' %}" class="botao">Conferir tabela de preços</a></div>
+</section>
+{% endif %}
+<section class="painel-bloco">
+<h2>1. Selecionar arquivo</h2>
+<form method="post" enctype="multipart/form-data" action="{% url 'importar_precos' %}">
+{% csrf_token %}<input type="hidden" name="acao" value="analisar">
+<label for="{{ form.arquivo.id_for_label }}">{{ form.arquivo.label }}</label>
+{{ form.arquivo }}
+<p class="ajuda">{{ form.arquivo.help_text }} Use CSV em UTF-8, separado por ponto e vírgula. As duas últimas colunas devem ser Produto e Preço.</p>
+{% if form.arquivo.errors %}<div class="aviso error" role="alert">{{ form.arquivo.errors }}</div>{% endif %}
+{% if form.non_field_errors %}<div class="aviso error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<div class="acoes"><button type="submit" class="botao">Analisar arquivo</button></div>
+</form>
+<div class="aviso">Analisar o arquivo não altera preços nem cadastra materiais. A gravação acontece somente após a confirmação abaixo.</div>
+</section>
+{% if previa %}
+<section class="painel-bloco">
+<h2>2. Conferir prévia</h2>
+<p class="ajuda nome-arquivo">Arquivo: <strong>{{ previa.nome_arquivo }}</strong></p>
+<div class="resumo">
+<div class="indicador"><span>Total de itens</span><strong>{{ previa.resumo.total }}</strong></div>
+<div class="indicador"><span>Materiais novos</span><strong>{{ previa.resumo.novos }}</strong></div>
+<div class="indicador"><span>Preços alterados</span><strong>{{ previa.resumo.alterados }}</strong></div>
+<div class="indicador"><span>Preços iguais</span><strong>{{ previa.resumo.iguais }}</strong></div>
+</div>
+{% if previa.conflitos %}<div class="aviso error" role="alert"><p><strong>Resolva os conflitos antes de importar:</strong></p><ul>{% for conflito in previa.conflitos %}<li>{{ conflito }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="tabela-container" tabindex="0" role="region" aria-label="Prévia dos preços do CSV">
+<table><thead><tr><th scope="col">Material</th><th scope="col">CT</th><th scope="col">Unidade</th><th scope="col" class="preco">Preço atual</th><th scope="col" class="preco">Preço no CSV</th><th scope="col">Ação prevista</th></tr></thead>
+<tbody>{% for item in previa.itens %}<tr>
+<td>{{ item.nome }}</td><td>{{ item.ct|default:"—" }}</td><td>{% if item.unidade == "METRO" %}Metro{% else %}Unidade{% endif %}</td>
+<td class="preco">{% if item.preco_anterior is not None %}R$ {{ item.preco_anterior|floatformat:2 }}{% else %}—{% endif %}</td>
+<td class="preco">R$ {{ item.preco_novo|floatformat:2 }}</td>
+<td><span class="status {% if item.acao == 'NOVO' %}status-novo{% elif item.acao == 'ATUALIZAR' %}status-atualizar{% elif item.acao == 'IGUAL' %}status-igual{% else %}status-conflito{% endif %}">{{ item.descricao }}</span></td>
+</tr>{% endfor %}</tbody></table></div>
+{% if token and not previa.conflitos %}
+<form method="post" action="{% url 'importar_precos' %}" class="confirmacao">
+{% csrf_token %}<input type="hidden" name="acao" value="confirmar"><input type="hidden" name="token" value="{{ token }}">
+<h2>3. Confirmar importação</h2>
+<p class="ajuda">Esta prévia vale por 30 minutos. Os preços serão conferidos novamente antes da gravação. Será criado um backup e as alterações ficarão registradas no histórico.</p>
+<label for="confirmacao"><input type="checkbox" id="confirmacao" name="confirmacao" value="CONFIRMAR" required><span>Conferi os valores e autorizo cadastrar {{ previa.resumo.novos }} materiais e alterar {{ previa.resumo.alterados }} preços na {{ nome_tabela }}.</span></label>
+<div class="acoes"><button type="submit" class="botao">Confirmar e gravar preços</button><a href="{% url 'importar_precos' %}" class="botao botao-secundario">Cancelar</a></div>
+</form>
+{% else %}<div class="aviso">Nenhum preço foi alterado. Corrija os conflitos e analise o CSV novamente.</div>{% endif %}
+</section>
+{% endif %}
+</div>
+{% endblock %}

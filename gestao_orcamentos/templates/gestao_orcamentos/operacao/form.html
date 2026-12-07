@@ -1,0 +1,5 @@
+<form method="post" class="card">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>{{ rotulo|default:"Salvar" }}</button>
+</form>

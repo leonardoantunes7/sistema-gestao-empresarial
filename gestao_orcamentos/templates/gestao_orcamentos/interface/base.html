@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Painel{% endblock %} | Sistema de Gestão</title>
+    <link rel="stylesheet" href="{% static 'gestao_orcamentos/interface.css' %}">
+    <link rel="stylesheet" href="{% static 'gestao_orcamentos/painel.css' %}">
+    {% include "gestao_orcamentos/interface/pwa.html" %}
+</head>
+<body class="app">
+    <a class="atalho-conteudo" href="#conteudo">Ir para o conteúdo</a>
+    <aside class="menu-lateral">
+        <a class="marca" href="{% url 'painel' %}">{% include "gestao_orcamentos/interface/marca.html" %}</a>
+        {% with rota_atual=request.resolver_match.url_name %}
+        <nav class="menu" aria-label="Navegação principal">
+            <span class="menu-grupo">Operação</span>
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="painel" icone="painel" rotulo="Painel" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="orcamentos" icone="documento" rotulo="Orçamentos" rotas_relacionadas="orcamento_novo orcamento_editar orcamento_detalhe" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="pedidos" icone="caixa" rotulo="Pedidos" rotas_relacionadas="pedido_detalhe" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="producao" icone="producao" rotulo="Produção e entregas" rotas_relacionadas="ordem_detalhe" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="estoque" icone="caixa" rotulo="Estoque" rotas_relacionadas="estoque_detalhe estoque_saldos" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="financeiro" icone="financeiro" rotulo="Financeiro" rotas_relacionadas="financeiro_detalhe despesas contas_fornecedores conta_fornecedor relatorios_financeiros" %}
+            <span class="menu-grupo">Cadastros</span>
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="atendimento" icone="clientes" rotulo="Clientes" rotas_relacionadas="cadastro_cliente editar_cliente" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="fornecedores" icone="fornecedores" rotulo="Fornecedores" rotas_relacionadas="cadastro_fornecedor editar_fornecedor" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="materiais" icone="materiais" rotulo="Materiais e preços" rotas_relacionadas="cadastros_materiais importar_precos" %}
+            {% include "gestao_orcamentos/interface/link_menu.html" with rota="lixeira" icone="lixeira" rotulo="Lixeira" %}
+        </nav>
+        {% endwith %}
+    </aside>
+
+    <div class="area-trabalho">
+        <header class="barra-superior">
+            <span>{% block area %}Painel de gestão{% endblock %}</span>
+            <div class="barra-conta">
+                <div class="conta" aria-label="Usuário conectado">
+                    <span class="conta-inicial" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</span>
+                    <span class="conta-nome">{{ request.user.get_username }}</span>
+                </div>
+                {% include "gestao_orcamentos/conta/sair.html" with classe="botao botao-secundario botao-sair" %}
+            </div>
+        </header>
+        <main id="conteudo" class="pagina" tabindex="-1">
+            {% for message in messages %}
+                <div class="aviso {{ message.tags }}" role="{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endfor %}
+            {% block conteudo %}{% endblock %}
+        </main>
+    </div>
+    {% include "gestao_orcamentos/interface/menu_celular.html" %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

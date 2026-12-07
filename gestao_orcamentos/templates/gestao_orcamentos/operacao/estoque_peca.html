@@ -1,0 +1,16 @@
+{% with saldo=peca.saldo_exibido %}
+<section class="estoque-peca" aria-labelledby="estoque-peca-{{ peca.pk }}">
+    <h3 id="estoque-peca-{{ peca.pk }}">{{ peca }} <span class="estoque-quantidade">· {{ saldo }} {{ peca.sigla_unidade }}</span></h3>
+    <p class="muted">{{ peca.get_tipo_display }}{% if peca.localizacao %} · {{ peca.localizacao }}{% endif %}</p>
+    {% url 'estoque_detalhe' peca.pk as destino %}
+    <div class="actions estoque-acoes">
+        {% include "gestao_orcamentos/operacao/estoque_acao.html" with acao="ENTRADA" rotulo="Adicionar" instrucao="Quanto entrou" %}
+        {% include "gestao_orcamentos/operacao/estoque_acao.html" with acao="SAIDA" rotulo="Retirar" instrucao="Quanto saiu" %}
+        {% include "gestao_orcamentos/operacao/estoque_acao.html" with acao="contagem" rotulo="Conferir contagem física" instrucao="Total contado na loja" %}
+    </div>
+    <div class="actions estoque-historico">
+        <a href="{{ destino }}">Ver histórico</a>
+        {% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="estoque" registro=peca %}
+    </div>
+</section>
+{% endwith %}

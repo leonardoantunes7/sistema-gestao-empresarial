@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'lixeira_acao' tipo_registro registro.pk 'excluir' %}"
+      class="no-print" onsubmit="return confirm('Enviar este registro à lixeira? Você poderá restaurá-lo depois.')">
+    {% csrf_token %}
+    <button class="danger">Excluir</button>
+</form>

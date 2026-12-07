@@ -1,0 +1,17 @@
+{% load i18n %}
+{% language "pt-br" %}
+<div class="saldos-indicadores" aria-label="Resumo por material">
+    <div><span>Com saldo</span><strong>{{ disponiveis }}</strong></div>
+    <div><span>Zerados</span><strong>{{ zerados }}</strong></div>
+    <div><span>Aguardando contagem</span><strong>{{ pendentes|length }}</strong></div>
+</div>
+{% if com_contagem %}
+    {% include "gestao_orcamentos/operacao/estoque_saldos_secao.html" with titulo="Saldos cadastrados" itens=com_contagem id="saldos-contados" %}
+{% endif %}
+{% if pendentes %}
+    {% include "gestao_orcamentos/operacao/estoque_saldos_secao.html" with titulo="Materiais a contar" itens=pendentes id="saldos-pendentes" %}
+{% endif %}
+{% if not com_contagem and not pendentes %}
+    <p class="saldos-vazio" data-catalogo-vazio>Nenhum material cadastrado.</p>
+{% endif %}
+{% endlanguage %}

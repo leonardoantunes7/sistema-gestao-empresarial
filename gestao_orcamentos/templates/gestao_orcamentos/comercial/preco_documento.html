@@ -1,0 +1,8 @@
+{% if not item.somente_metragem %}
+    {% if item.preco_fixo != None %}
+        <span class="preco-componente">R$ {{ item.preco_fixo|floatformat:"2g" }} fixo</span>
+        <span class="preco-componente">+ R$ {{ item.preco_unitario|floatformat:"2g" }}/m</span>
+    {% else %}
+        R$ {{ item.preco_unitario|floatformat:"2g" }}{% if item.unidade == "METRO" and tipo == "orcamento" %}/m{% endif %}
+    {% endif %}
+{% endif %}

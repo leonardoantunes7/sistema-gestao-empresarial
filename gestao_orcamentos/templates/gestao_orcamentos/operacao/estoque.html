@@ -1,0 +1,109 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Estoque{% endblock %}
+{% block head %}
+<style>
+.estoque-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem; }
+.estoque-cadastro summary, .estoque-acao summary { cursor: pointer; font-weight: bold; }
+.estoque-lista { display: grid; gap: .9rem; }
+.estoque-item { margin: 0; }
+.estoque-item h2 { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+.estoque-item p { margin: 0; }
+.estoque-item + .estoque-item { margin-top: .15rem; }
+.estoque-peca { border-top: 1px solid #343d4c; margin-top: .85rem; padding-top: .7rem; }
+.estoque-peca h3 { margin: 0 0 .3rem; font-size: 1rem; overflow-wrap: anywhere; }
+.estoque-pecas > summary { cursor: pointer; margin-top: .9rem; color: #a9d2ff; }
+.estoque-pecas ul { list-style: none; margin: 0; padding: 0; }
+.estoque-quantidade { color: #b9dcff; }
+.estoque-sem-saldo { color: #f7dbaa; font-weight: bold; }
+.estoque-catalogo .estoque-saldo strong { overflow-wrap: anywhere; }
+.estoque-secao > h2 { margin: 0; }
+.estoque-secao > p { margin: .25rem 0 1rem; }
+.estoque-item-cabecalho { display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: center; }
+.estoque-saldo { background: #142b46; color: #b9dcff; padding: .6rem 1rem; border-radius: .65rem; }
+.estoque-saldo span, .estoque-saldo strong { display: block; }
+.estoque-saldo strong { font-size: 1.55rem; }
+.estoque-acoes { align-items: start; margin: .9rem 0 0; }
+.estoque-acao { flex: 1 1 11rem; }
+.estoque-acao summary { display: list-item; width: 100%; }
+.estoque-acao form { display: grid; gap: .5rem; padding: .8rem; border: 1px solid #465269; border-radius: .55rem; margin-top: .45rem; }
+.estoque-historico { margin-top: .9rem; }
+.estoque-historico summary { cursor: pointer; }
+@media (max-width: 600px) {
+    .estoque-item-cabecalho { grid-template-columns: 1fr; }
+    .estoque-acoes { display: grid; grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<header class="estoque-cabecalho">
+    <div>
+        <h1>Estoque</h1>
+        <p class="muted">O saldo é atualizado a cada entrada, retirada ou baixa de pedido.</p>
+    </div>
+    <a class="button" href="{% url 'estoque_saldos' %}">Ver todos os saldos</a>
+</header>
+<details id="cadastro-estoque" class="card estoque-cadastro"{% if form.errors or cadastro_aberto %} open{% endif %}>
+    <summary>Cadastrar produto, bobina ou sobra</summary>
+    {% include "gestao_orcamentos/operacao/form.html" with rotulo="Cadastrar estoque" %}
+</details>
+<form class="card grid" method="get">
+    <div class="field"><label for="busca">Material, CT ou identificação</label><input id="busca" name="busca" value="{{ busca }}" type="search"></div>
+    <div class="field"><label for="tabela">Tabela de materiais</label><select id="tabela" name="tabela">
+        <option value="">Todas</option>
+        {% for opcao in tabelas %}<option value="{{ opcao.pk }}"{% if opcao.pk|stringformat:"s" == tabela %} selected{% endif %}>{{ opcao }}</option>{% endfor %}
+    </select></div>
+    <div class="field"><label for="tipo">Tipo de estoque</label><select id="tipo" name="tipo">
+        <option value="">Todos</option>
+        {% for valor, nome in tipos %}<option value="{{ valor }}"{% if valor == tipo %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+    </select></div>
+    <div class="actions"><button>Filtrar</button></div>
+</form>
+{% if foco %}
+<div class="actions"><a href="{% url 'estoque_saldos' %}">← Voltar a todos os saldos</a></div>
+{% endif %}
+<section class="estoque-secao" aria-labelledby="materiais-estoque">
+    <h2 id="materiais-estoque">Catálogo de materiais</h2>
+    <p class="muted">{{ pagina.paginator.count }} {% if pagina.paginator.count == 1 %}material{% else %}materiais{% endif %} na lista</p>
+    <div class="estoque-lista estoque-catalogo">
+        {% for material in pagina %}
+        {% with pecas=material.pecas_no_estoque %}
+        <article class="card estoque-item">
+            <div class="estoque-item-cabecalho">
+                <div>
+                    <h2>{{ material }}</h2>
+                    <p class="muted">{{ material.tabela }} · {{ material.get_unidade_display }}{% if not material.ativo or not material.tabela.ativa %} · Fora do catálogo ativo{% endif %}</p>
+                </div>
+                {% if pecas %}
+                    <div class="estoque-saldo">
+                        <span>{% if tipo %}Saldo no tipo filtrado{% else %}Tem na loja agora{% endif %}</span>
+                        {% for quantidade, medida in material.saldos_por_medida %}
+                        <strong>{{ quantidade }} {{ medida }}</strong>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="estoque-sem-saldo">Saldo inicial pendente</p>
+                {% endif %}
+            </div>
+            {% if pecas|length == 1 %}
+                {% include "gestao_orcamentos/operacao/estoque_peca.html" with peca=pecas.0 %}
+            {% elif pecas %}
+                <details class="estoque-pecas">
+                    <summary>Ver {{ pecas|length }} registros de estoque e movimentar</summary>
+                    <ul>
+                    {% for peca in pecas %}
+                        <li>{% include "gestao_orcamentos/operacao/estoque_peca.html" %}</li>
+                    {% endfor %}
+                    </ul>
+                </details>
+            {% else %}
+                <div class="actions estoque-historico">
+                    <a class="button secondary" href="{% querystring material=material.pk %}#cadastro-estoque">Registrar saldo inicial</a>
+                </div>
+            {% endif %}
+        </article>
+        {% endwith %}
+        {% empty %}<p>Nenhum material encontrado com esses filtros.</p>{% endfor %}
+    </div>
+    {% include "gestao_orcamentos/operacao/paginacao.html" %}
+</section>
+{% endblock %}

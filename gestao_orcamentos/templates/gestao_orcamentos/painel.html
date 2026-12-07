@@ -1,0 +1,72 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+
+{% block titulo %}Painel{% endblock %}
+
+{% block conteudo %}
+<div class="painel-inicio">
+    <header class="painel-cabecalho">
+        <div>
+            <time datetime="{{ hoje|date:'Y-m-d' }}">{{ hoje|date:"l, j \d\e F" }}</time>
+            <h1>Painel</h1>
+        </div>
+        <div class="acoes">
+            <a class="botao botao-secundario" href="{% url 'cadastro_cliente' %}">Novo cliente</a>
+            <a class="botao" href="{% url 'orcamento_novo' %}">+ Novo orçamento</a>
+        </div>
+    </header>
+    <section class="painel-indicadores" aria-label="Visão da operação">
+        <a href="{% url 'orcamentos' %}" class="painel-indicador">
+            <span class="atalho-icone">{% include "gestao_orcamentos/interface/icone.html" with icone="documento" only %}</span>
+            <strong>{{ total_orcamentos }}</strong><span>Orçamentos em rascunho</span>
+        </a>
+        <a href="{% url 'pedidos' %}" class="painel-indicador">
+            <span class="atalho-icone">{% include "gestao_orcamentos/interface/icone.html" with icone="producao" only %}</span>
+            <strong>{{ total_pedidos }}</strong><span>Pedidos em andamento</span>
+        </a>
+        <a href="{% url 'estoque' %}" class="painel-indicador">
+            <span class="atalho-icone">{% include "gestao_orcamentos/interface/icone.html" with icone="caixa" only %}</span>
+            <strong>{{ total_estoque }}</strong><span>Itens cadastrados no estoque</span>
+        </a>
+    </section>
+    <div class="painel-agenda">
+        <section class="painel-bloco" aria-labelledby="pedidos-andamento">
+            <header><h2 id="pedidos-andamento">Pedidos em andamento</h2><a href="{% url 'producao' %}">Ver produção</a></header>
+            <ul class="painel-lista">
+            {% for pedido in pedidos_em_andamento %}
+                <li><a href="{% url 'pedido_detalhe' pedido.pk %}">
+                    <span><strong>{{ pedido }} · {{ pedido.cliente_nome }}</strong><small>{{ pedido.previsao_entrega|date:"d/m/Y"|default:"Sem previsão de entrega" }}</small></span>
+                    <span class="painel-status">{{ pedido.get_status_display }}</span>
+                </a></li>
+            {% empty %}
+                <li><p>Nenhum pedido em andamento.</p></li>
+            {% endfor %}
+            </ul>
+        </section>
+        <section class="painel-bloco" aria-labelledby="vencimentos">
+            <header><h2 id="vencimentos">Vencimentos em aberto</h2><a href="{% url 'contas_fornecedores' %}">Contas a pagar</a></header>
+            <ul class="painel-lista">
+            {% for conta in contas_proximas %}
+                <li><a href="{% url 'conta_fornecedor' conta.pk %}">
+                    <span><strong>{{ conta.descricao }}</strong><small>{{ conta.fornecedor }}</small></span>
+                    <span class="painel-status{% if conta.vencimento < hoje %} painel-atraso{% endif %}">{% if conta.vencimento < hoje %}Vencida · {% endif %}{{ conta.vencimento|date:"d/m" }}</span>
+                </a></li>
+            {% empty %}
+                <li><p>Nenhuma conta em aberto com vencimento até os próximos 7 dias.</p></li>
+            {% endfor %}
+            </ul>
+        </section>
+    </div>
+    <section class="modulos" aria-labelledby="titulo-cadastros">
+        <h2 id="titulo-cadastros">Acessos rápidos</h2>
+        <div class="grade-modulos grade-cadastros">
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="estoque_saldos" icone="caixa" rotulo="Ver todos os saldos" only %}
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="atendimento" icone="clientes" rotulo="Clientes" only %}
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="fornecedores" icone="fornecedores" rotulo="Fornecedores" only %}
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="materiais" icone="materiais" rotulo="Materiais e preços" only %}
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="financeiro" icone="financeiro" rotulo="Financeiro" only %}
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="relatorios_financeiros" icone="documento" rotulo="Relatórios financeiros" only %}
+            {% include "gestao_orcamentos/interface/atalho.html" with rota="lixeira" icone="lixeira" rotulo="Lixeira" only %}
+        </div>
+    </section>
+</div>
+{% endblock %}

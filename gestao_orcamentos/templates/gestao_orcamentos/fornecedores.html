@@ -1,0 +1,109 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+
+{% block titulo %}Fornecedores{% endblock %}
+{% block area %}Cadastros{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <div>
+        <h1>Fornecedores</h1>
+        <p>Organize os contatos e dados dos seus fornecedores.</p>
+    </div>
+    <div class="acoes">
+        <a href="{% url 'contas_fornecedores' %}" class="botao botao-secundario">Contas a pagar</a>
+        <a href="{% url 'lixeira' %}?tipo=fornecedores" class="botao botao-secundario">Abrir lixeira</a>
+        <a href="{% url 'cadastro_fornecedor' %}" class="botao">+ Novo fornecedor</a>
+    </div>
+</header>
+
+<section class="painel-bloco" aria-labelledby="titulo-lista">
+    <h2 id="titulo-lista">Fornecedores cadastrados</h2>
+    <form method="get" class="pesquisa" role="search">
+        <input type="search" name="busca" aria-label="Pesquisar fornecedores" placeholder="Nome, CPF/CNPJ ou telefone" value="{{ busca }}">
+        <button class="botao" type="submit">Pesquisar</button>
+        {% if busca %}<a class="botao botao-secundario" href="{% url 'fornecedores' %}">Limpar busca</a>{% endif %}
+    </form>
+    <div class="tabela-container" tabindex="0" role="region" aria-labelledby="titulo-lista">
+        <table class="tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Telefone</th>
+                        <th scope="col">CPF/CNPJ</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for fornecedor in fornecedores %}
+
+                    <tr>
+                        <td>{{ fornecedor.nome }}</td>
+                        <td>{{ fornecedor.telefone|default:"-" }}</td>
+                        <td>{{ fornecedor.cpf_cnpj|default:"-" }}</td>
+
+                        <td>
+                            <div class="acoes">
+                                <a href="{% url 'contas_fornecedores' %}?fornecedor={{ fornecedor.pk }}" class="botao botao-secundario">Ver contas</a>
+
+                                <a
+                                    href="{% url 'editar_fornecedor' fornecedor.id %}"
+                                    class="botao botao-editar"
+                                >
+                                    Editar
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'excluir_fornecedor' fornecedor.id %}"
+                                    onsubmit="return confirmarExclusao(this);"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="botao botao-excluir"
+                                    >
+                                        Excluir
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="vazio">
+                            {% if busca %}Nenhum fornecedor corresponde à busca.{% else %}Nenhum fornecedor cadastrado.{% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+        function confirmarExclusao(formulario) {
+            const linha = formulario.closest('tr');
+            const nomeFornecedor =
+                linha.cells[0].textContent.trim();
+
+            return confirm(
+                'Deseja realmente excluir o fornecedor "' +
+                nomeFornecedor +
+                '"?\n\nO fornecedor será removido da lista, ' +
+                'mas seus dados serão preservados no sistema.'
+            );
+        }
+    </script>
+{% endblock %}

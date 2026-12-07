@@ -1,0 +1,21 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}{{ relatorio.nome }}{% endblock %}
+{% block content %}
+<h1>{{ relatorio.nome }}</h1>
+<p>{{ relatorio.inicio|date:"d/m/Y" }} a {{ relatorio.fim|date:"d/m/Y" }}</p>
+<p>
+    <a href="{% url 'relatorios_financeiros' %}">Voltar aos relatórios</a>
+    · <a href="{% url 'relatorio_financeiro_editar' relatorio.pk %}">Editar</a>
+    · <a href="{% url 'relatorio_financeiro_excluir' relatorio.pk %}">Enviar à Lixeira</a>
+</p>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Recebimentos</th><th>Despesas</th><th>Saldo do período</th></tr></thead>
+        <tbody><tr>
+            <td>R$ {{ recebido|floatformat:"2g" }}</td>
+            <td>R$ {{ despesas|floatformat:"2g" }}</td>
+            <td>R$ {{ resultado|floatformat:"2g" }}</td>
+        </tr></tbody>
+    </table>
+</div>
+{% endblock %}

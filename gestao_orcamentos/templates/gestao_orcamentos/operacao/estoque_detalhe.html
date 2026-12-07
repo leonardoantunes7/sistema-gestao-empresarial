@@ -1,0 +1,33 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Movimentações de estoque{% endblock %}
+{% block content %}
+<a href="{% url 'estoque' %}">← Voltar ao estoque</a>
+<h1>{{ peca.get_tipo_display }} {{ peca }}</h1>
+<p>{{ peca.material }} · Saldo atual na loja: <strong>{{ peca.saldo|floatformat:"-3" }} {{ peca.sigla_unidade }}</strong></p>
+<details class="card"{% if contagem.errors %} open{% endif %}>
+    <summary>Conferir contagem física</summary>
+    <p>Informe o total físico que você contou ({{ peca.sigla_unidade }}). A diferença fica no histórico.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="contagem">
+        {{ contagem.as_p }}
+        <button type="submit">Atualizar saldo pela contagem</button>
+    </form>
+</details>
+<h2>Registrar entrada ou saída</h2>
+{% include "gestao_orcamentos/operacao/form.html" with rotulo="Registrar movimentação" %}
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Data</th><th>Tipo</th><th>Quantidade</th><th>Observação</th><th>Ações</th></tr></thead>
+        <tbody>
+        {% for movimento in movimentos %}
+        <tr>
+            <td>{{ movimento.criado_em|date:"d/m/Y H:i" }}</td><td>{{ movimento.get_tipo_display }}</td>
+            <td>{{ movimento.quantidade|floatformat:"-3" }} {{ peca.sigla_unidade }}</td><td>{{ movimento.observacao }}</td>
+            <td>{% if movimento.automatico %}Automática{% else %}{% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="movimentos" registro=movimento %}{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5">Nenhuma movimentação ativa.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+@page { size: A4; margin: 12mm; }
+
+@media print {
+    .orcamento-tela { display: none; }
+    .orcamento-impresso {
+        color: #172c40;
+        font: 10pt/1.4 Arial, sans-serif;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    .orcamento-impresso h2 { font-size: 14pt; color: #122b46; margin: 0 0 3mm; break-after: avoid; }
+    .orcamento-marca { padding: 6mm; background: #122b46; color: #fff; border-radius: 4mm; }
+    .orcamento-identidade { display: flex; align-items: center; gap: 4mm; text-transform: uppercase; }
+    .orcamento-identidade img { object-fit: contain; background: #fff; border-radius: 2mm; padding: 1mm; }
+    .orcamento-titulo {
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 4mm; border-top: 1px solid #53718d; margin-top: 4mm; padding-top: 3mm;
+    }
+    .orcamento-titulo h1 { font-size: 25pt; margin: 0; }
+    .orcamento-titulo strong { color: #b6dfff; }
+    .orcamento-cliente {
+        display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 5mm;
+        border: 1px solid #d9e3ed; border-radius: 3mm; background: #f4f8fc;
+        padding: 4mm 5mm; margin: 7mm 0 8mm; break-inside: avoid;
+    }
+    .orcamento-cliente span, .orcamento-total span { display: block; font-size: 8pt; font-weight: bold; text-transform: uppercase; margin-bottom: 1.5mm; }
+    .orcamento-cliente p { margin: 1mm 0 0; overflow-wrap: anywhere; }
+    .orcamento-itens th { padding: 3mm; background: #eaf2fa; color: #122b46; border-bottom: 0; }
+    .orcamento-itens td { padding: 3mm; border-bottom: 1px solid #d9e3ed; }
+    .orcamento-itens tr { break-inside: avoid; }
+    .orcamento-resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin: 8mm 0; break-inside: avoid; }
+    .orcamento-resumo dl, .orcamento-resumo dd { margin: 0; }
+    .orcamento-resumo dl div { display: flex; justify-content: space-between; gap: 2mm; padding: 1.7mm 0; border-bottom: 1px solid #d9e3ed; }
+    .orcamento-resumo dd { font-weight: bold; white-space: nowrap; }
+    .orcamento-total { align-self: start; padding: 5mm; background: #122b46; color: #fff; border-radius: 3mm; }
+    .orcamento-total strong { display: block; font-size: 23pt; text-align: right; overflow-wrap: anywhere; }
+}

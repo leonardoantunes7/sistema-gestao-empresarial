@@ -1,0 +1,44 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Despesas{% endblock %}
+{% block content %}
+<h1>Despesas</h1>
+<p><a href="{% url 'financeiro' %}">Voltar ao Financeiro</a>
+    · <a href="{% url 'lixeira' %}?tipo=despesas">Lixeira</a></p>
+<form method="post" class="card">
+    <h2>Cadastrar despesa</h2>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Cadastrar despesa</button>
+</form>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Ações</th></tr></thead>
+        <tbody>
+            {% for despesa in pagina %}
+            <tr>
+                <td>{{ despesa.data|date:"d/m/Y" }}</td>
+                <td>{{ despesa.descricao }}</td>
+                <td>R$ {{ despesa.valor|floatformat:"2g" }}</td>
+                <td>
+                    <a href="{% url 'despesa_editar' despesa.pk %}">Editar</a>
+                    <a href="{% url 'despesa_excluir' despesa.pk %}">Enviar à Lixeira</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Nenhuma despesa cadastrada.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if pagina.has_other_pages %}
+<nav aria-label="Paginação de despesas">
+    {% if pagina.has_previous %}
+    <a href="?pagina={{ pagina.previous_page_number }}">Anterior</a>
+    {% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}
+    <a href="?pagina={{ pagina.next_page_number }}">Próxima</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

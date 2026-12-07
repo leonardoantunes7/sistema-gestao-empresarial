@@ -1,0 +1,54 @@
+{% load static %}
+<section class="orcamento-impresso print-only">
+    <header class="orcamento-marca">
+        <div class="orcamento-identidade">
+            <img src="{% static 'gestao_orcamentos/logo-gestao.jpeg' %}" alt="" width="46" height="46">
+            <strong>Sistema de Gestão</strong>
+        </div>
+        <div class="orcamento-titulo"><h1>Orçamento</h1><strong>{{ objeto }}</strong></div>
+    </header>
+    <section class="orcamento-cliente">
+        <div>
+            <span>Cliente</span>
+            <strong>{{ objeto.cliente_nome }}</strong>
+            {% if objeto.cliente_documento or objeto.cliente_telefone %}
+                <p>{{ objeto.cliente_documento }}{% if objeto.cliente_documento and objeto.cliente_telefone %} · {% endif %}{{ objeto.cliente_telefone }}</p>
+            {% endif %}
+            {% if objeto.cliente_endereco %}<p>{{ objeto.cliente_endereco }}</p>{% endif %}
+        </div>
+        <div><span>Data do orçamento</span><strong>{{ objeto.criado_em|date:"d/m/Y" }}</strong></div>
+        <div><span>Válido até</span><strong>{{ objeto.validade|date:"d/m/Y" }}</strong></div>
+    </section>
+    <h2>Materiais e produtos</h2>
+    <table class="orcamento-itens">
+        <thead><tr><th>Descrição</th><th>Unid.</th><th class="money">Qtd.</th><th class="money">Preço unitário</th><th class="money">Total</th></tr></thead>
+        <tbody>
+        {% for item in itens %}
+            <tr>
+                <td>{{ item.descricao }}</td><td>{{ item.get_unidade_display }}</td>
+                <td class="money">{{ item.quantidade|floatformat:"-3" }}</td>
+                <td class="money">{% include "gestao_orcamentos/comercial/preco_documento.html" %}</td>
+                <td class="money">{% if not item.somente_metragem %}R$ {{ item.total|floatformat:"2g" }}{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if tem_metragem_sem_preco %}<p>Os itens registrados apenas pela metragem têm os valores em branco.</p>{% endif %}
+    {% if not tem_metragem_sem_preco or tem_itens_com_preco or objeto.frete %}
+    <section class="orcamento-resumo">
+        <div>
+            <h2>Resumo</h2>
+            <dl>
+                <div><dt>Subtotal</dt><dd>R$ {{ objeto.subtotal|floatformat:"2g" }}</dd></div>
+                <div><dt>Desconto{% if desconto_percentual != None %} ({{ desconto_percentual|floatformat:"-2" }}%){% endif %}</dt><dd>R$ {{ objeto.desconto|floatformat:"2g" }}</dd></div>
+                <div><dt>Frete</dt><dd>R$ {{ objeto.frete|floatformat:"2g" }}</dd></div>
+            </dl>
+        </div>
+        <div class="orcamento-total">
+            <span>{% if tem_metragem_sem_preco %}Total dos itens com preço{% else %}Total do orçamento{% endif %}</span>
+            <strong>R$ {{ objeto.total|floatformat:"2g" }}</strong>
+        </div>
+    </section>
+    {% endif %}
+    {% if objeto.observacoes %}<section class="orcamento-observacoes"><h2>Observações</h2>{{ objeto.observacoes|linebreaksbr }}</section>{% endif %}
+</section>

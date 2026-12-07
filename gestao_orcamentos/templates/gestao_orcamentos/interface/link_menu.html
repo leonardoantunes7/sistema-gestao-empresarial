@@ -1,0 +1,4 @@
+<a href="{% url rota %}"{% if rota_atual == rota or rotas_relacionadas and rota_atual in rotas_relacionadas %} aria-current="{% if rota_atual == rota %}page{% else %}true{% endif %}"{% endif %}>
+    {% include "gestao_orcamentos/interface/icone.html" with icone=icone only %}
+    {{ rotulo }}
+</a>

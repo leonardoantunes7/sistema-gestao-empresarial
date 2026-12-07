@@ -1,0 +1,9 @@
+{% autoescape off %}Recebemos uma solicitação para redefinir a senha da sua conta no Sistema de Gestão.
+
+Usuário: {{ user.get_username }}
+
+Abra o link abaixo para criar uma nova senha:
+{{ protocol }}://{{ domain }}{% url 'redefinir_senha' uidb64=uid token=token %}
+
+O link é válido por uma hora. Se você não solicitou a redefinição, ignore este e-mail.
+{% endautoescape %}

@@ -1,0 +1,12 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+<form method="post" class="card">
+    {% csrf_token %}
+    <p><strong>{{ objeto }}</strong></p>
+    <p>{{ aviso }}</p>
+    <button type="submit" class="danger">Enviar à Lixeira</button>
+    <a href="{% url voltar %}">Cancelar</a>
+</form>
+{% endblock %}

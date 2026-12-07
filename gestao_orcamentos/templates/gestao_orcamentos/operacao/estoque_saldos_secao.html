@@ -1,0 +1,50 @@
+<section class="saldos-secao" aria-labelledby="{{ id }}" data-secao>
+    <h2 id="{{ id }}">{{ titulo }}</h2>
+    {% regroup itens by tabela as grupos %}
+    {% for grupo in grupos %}
+    <div class="saldos-grupo" data-grupo>
+        <table>
+            <caption>{{ grupo.grouper }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Material</th>
+                    <th scope="col" class="saldos-valor">Metros</th>
+                    <th scope="col" class="saldos-valor">Peças</th>
+                    <th scope="col" class="saldos-acao">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for material in grupo.list %}
+                <tr data-material data-situacao="{{ material.situacao }}" data-termos="{{ material }} {{ material.tabela }}">
+                    <th scope="row">
+                        <span class="saldos-material">{{ material }}</span>
+                        {% if not material.ativo or not material.tabela.ativa %}<small>Fora do catálogo ativo</small>{% endif %}
+                    </th>
+                    <td class="saldos-valor" data-rotulo="Metros">
+                        {% if material.registros_metros %}
+                            <strong>{{ material.total_metros }} m</strong>
+                        {% else %}
+                            <span class="saldos-ausente" aria-label="Sem contagem em metros">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="saldos-valor" data-rotulo="Peças">
+                        {% if material.registros_pecas %}
+                            <strong>{{ material.total_pecas }} {% if material.total_pecas == 1 %}peça{% else %}peças{% endif %}</strong>
+                        {% else %}
+                            <span class="saldos-ausente" aria-label="Sem contagem em peças">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="saldos-acao">
+                        {% if material.tem_estoque %}
+                            <a id="saldo-acao-{{ material.pk }}" href="{% url 'estoque' %}?foco={{ material.pk }}#materiais-estoque">Movimentar</a>
+                        {% else %}
+                            <a id="saldo-acao-{{ material.pk }}" href="{% url 'estoque' %}?material={{ material.pk }}&amp;foco={{ material.pk }}#cadastro-estoque">Cadastrar saldo</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</section>

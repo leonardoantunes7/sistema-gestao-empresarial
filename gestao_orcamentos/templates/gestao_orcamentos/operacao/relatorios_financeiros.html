@@ -1,0 +1,43 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Relatórios financeiros{% endblock %}
+{% block content %}
+<h1>Relatórios financeiros</h1>
+<p><a href="{% url 'financeiro' %}">Voltar ao Financeiro</a>
+    · <a href="{% url 'lixeira' %}?tipo=relatorios_financeiros">Lixeira</a></p>
+<form method="post" class="card">
+    <h2>Novo relatório</h2>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Salvar e abrir relatório</button>
+</form>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Nome</th><th>Período</th><th>Ações</th></tr></thead>
+        <tbody>
+            {% for relatorio in pagina %}
+            <tr>
+                <td><a href="{% url 'relatorio_financeiro' relatorio.pk %}">{{ relatorio.nome }}</a></td>
+                <td>{{ relatorio.inicio|date:"d/m/Y" }} a {{ relatorio.fim|date:"d/m/Y" }}</td>
+                <td>
+                    <a href="{% url 'relatorio_financeiro_editar' relatorio.pk %}">Editar</a>
+                    <a href="{% url 'relatorio_financeiro_excluir' relatorio.pk %}">Enviar à Lixeira</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">Nenhum relatório salvo.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if pagina.has_other_pages %}
+<nav aria-label="Paginação de relatórios">
+    {% if pagina.has_previous %}
+    <a href="?pagina={{ pagina.previous_page_number }}">Anterior</a>
+    {% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}
+    <a href="?pagina={{ pagina.next_page_number }}">Próxima</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

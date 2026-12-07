@@ -1,0 +1,35 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Contas a pagar{% endblock %}
+{% block content %}
+<h1>Contas a pagar</h1>
+<a href="{% url 'financeiro' %}">Voltar ao financeiro</a>
+<h2>Registrar uma dívida</h2>
+{% include "gestao_orcamentos/operacao/form.html" with rotulo="Registrar conta" %}
+<form method="get" class="card">
+    <label for="fornecedor">Filtrar por fornecedor</label>
+    <select id="fornecedor" name="fornecedor">
+        <option value="">Todos</option>
+        {% for fornecedor in fornecedores %}<option value="{{ fornecedor.pk }}"{% if fornecedor.pk|stringformat:"s" == fornecedor_id %} selected{% endif %}>{{ fornecedor }}</option>{% endfor %}
+    </select>
+    <div class="actions"><button>Filtrar</button></div>
+</form>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Conta</th><th>Fornecedor</th><th>Vencimento</th><th>Valor</th><th>Pago</th><th>Situação</th></tr></thead>
+        <tbody>
+        {% for conta in pagina %}
+            <tr><td><a href="{% url 'conta_fornecedor' conta.pk %}">{{ conta }}</a></td><td>{{ conta.fornecedor }}</td>
+                <td>{{ conta.vencimento|date:"d/m/Y" }}</td><td>R$ {{ conta.valor|floatformat:"2g" }}</td>
+                <td>R$ {{ conta.pago|floatformat:"2g" }}</td>
+                <td>{% if conta.pago >= conta.valor %}Quitada{% elif conta.vencimento < hoje %}Em atraso{% elif conta.pago %}Pagamento parcial{% else %}Em aberto{% endif %}</td></tr>
+        {% empty %}
+            <tr><td colspan="6">Nenhuma conta encontrada.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="actions">
+    {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Anterior</a>{% endif %}
+    {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}">Próxima</a>{% endif %}
+</div>
+{% endblock %}

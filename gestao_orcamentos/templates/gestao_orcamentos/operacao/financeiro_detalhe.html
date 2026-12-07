@@ -1,0 +1,29 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Recebimentos{% endblock %}
+{% block content %}
+<h1>Recebimentos de {{ pedido }}</h1>
+<p><a href="{% url 'pedido_detalhe' pedido.pk %}">{{ pedido.cliente_nome }} · Ver pedido</a></p>
+<div class="card grid">
+    <p>Total do pedido<br><strong>R$ {{ pedido.total|floatformat:"2g" }}</strong></p>
+    <p>Recebido<br><strong>R$ {{ recebido|floatformat:"2g" }}</strong></p>
+    <p>A receber<br><strong>R$ {{ saldo|floatformat:"2g" }}</strong></p>
+</div>
+{% if pedido.status != "CANCELADO" and saldo > 0 %}
+    <h2>Registrar recebimento</h2>
+    {% include "gestao_orcamentos/operacao/form.html" with rotulo="Registrar recebimento" %}
+{% elif form.errors %}<div class="message error">{{ form.errors }}</div>{% endif %}
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Data</th><th>Forma</th><th>Valor</th><th>Observação</th><th>Ações</th></tr></thead>
+        <tbody>
+        {% for pagamento in pagamentos %}
+        <tr>
+            <td>{{ pagamento.recebido_em|date:"d/m/Y" }}</td><td>{{ pagamento.get_forma_display }}</td>
+            <td>R$ {{ pagamento.valor|floatformat:"2g" }}</td><td>{{ pagamento.observacao }}</td>
+            <td>{% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="recebimentos" registro=pagamento %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5">Nenhum recebimento ativo.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

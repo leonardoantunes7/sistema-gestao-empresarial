@@ -1,0 +1,23 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Produção e entregas{% endblock %}
+{% block content %}
+<h1>Produção e entregas</h1>
+<h2>Gerar ordem de produção</h2>
+{% include "gestao_orcamentos/operacao/form.html" with rotulo="Gerar ordem" %}
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Ordem e pedido</th><th>Cliente</th><th>Situação e previsão</th><th>Instruções</th><th>Ações</th></tr></thead>
+        <tbody>
+        {% for ordem in ordens %}
+        <tr>
+            <td><a href="{% url 'ordem_detalhe' ordem.pk %}">{{ ordem }}</a></td>
+            <td>{{ ordem.pedido.cliente_nome }}</td>
+            <td>{{ ordem.pedido.get_status_display }}<br>{{ ordem.pedido.previsao_entrega|date:"d/m/Y"|default:"Sem previsão" }}</td>
+            <td>{{ ordem.instrucoes|linebreaksbr }}</td>
+            <td>{% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="producao" registro=ordem %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5">Nenhuma ordem de produção ativa.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

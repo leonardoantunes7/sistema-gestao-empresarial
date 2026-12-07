@@ -1,0 +1,9 @@
+{% extends "gestao_orcamentos/conta/base.html" %}
+
+{% block titulo %}Senha alterada{% endblock %}
+{% block cabecalho %}Senha alterada{% endblock %}
+
+{% block conteudo %}
+<p class="subtitulo">Sua senha foi atualizada. Entre com seu usuário e a nova senha.</p>
+<p class="entrada-link"><a class="botao" href="{% url 'login' %}">Entrar no sistema</a></p>
+{% endblock %}

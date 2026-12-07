@@ -1,0 +1,20 @@
+<details class="estoque-acao">
+    <summary class="button{% if acao != 'ENTRADA' %} secondary{% endif %}">{{ rotulo }}</summary>
+    <form method="post" action="{{ destino }}{% querystring material=None %}">
+        {% csrf_token %}
+        <input type="hidden" name="origem" value="lista">
+        {% if acao == "contagem" %}
+            <input type="hidden" name="acao" value="contagem">
+            <input type="hidden" name="contagem-saldo_anterior" value="{{ saldo|floatformat:'-3' }}">
+        {% else %}
+            <input type="hidden" name="tipo" value="{{ acao }}">
+        {% endif %}
+        <label for="estoque-{{ peca.pk }}-{{ acao }}">{{ instrucao }} ({{ peca.sigla_unidade }})</label>
+        <input id="estoque-{{ peca.pk }}-{{ acao }}" name="{% if acao == 'contagem' %}contagem-{% endif %}quantidade" type="text" inputmode="{% if peca.unidade_estoque == 'UNIDADE' %}numeric{% else %}decimal{% endif %}" required>
+        {% if acao != "contagem" %}
+        <label for="observacao-{{ peca.pk }}-{{ acao }}">Observação (opcional)</label>
+        <input id="observacao-{{ peca.pk }}-{{ acao }}" name="observacao" maxlength="200">
+        {% endif %}
+        <button type="submit">Confirmar</button>
+    </form>
+</details>

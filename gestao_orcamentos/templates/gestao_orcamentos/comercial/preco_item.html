@@ -1,0 +1,8 @@
+<td data-campo="Preço unitário (R$)">
+    <div class="modo-preco">
+        <label for="{{ linha.modo_preco.id_for_label }}">{{ linha.modo_preco.label }}</label>
+        {{ linha.modo_preco }}{{ linha.modo_preco.errors }}
+    </div>
+    {{ linha.preco_unitario }}{{ linha.preco_unitario.errors }}
+    <small class="preco-referencia" aria-live="polite"></small>
+</td>

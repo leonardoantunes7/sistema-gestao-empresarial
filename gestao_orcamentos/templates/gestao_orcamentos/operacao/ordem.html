@@ -1,0 +1,24 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Ordem de produção{% endblock %}
+{% block content %}
+{% include "gestao_orcamentos/interface/logo_impressao.html" %}
+<h1>{{ ordem }}</h1>
+<p>{{ ordem.pedido.cliente_nome }} · {{ ordem.pedido.get_status_display }}</p>
+<p>Previsão de entrega: {{ ordem.pedido.previsao_entrega|date:"d/m/Y"|default:"Sem previsão" }}</p>
+{% if ordem.instrucoes %}<div class="card"><h2>Instruções de produção</h2>{{ ordem.instrucoes|linebreaksbr }}</div>{% endif %}
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Item</th><th>Quantidade</th><th>Unidade</th></tr></thead>
+        <tbody>
+        {% for item in ordem.pedido.itens.all %}
+        <tr><td>{{ item.descricao }}</td><td>{{ item.quantidade|floatformat:"-3" }}</td><td>{{ item.get_unidade_display }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="actions">
+    <a class="button" href="{% url 'pedido_detalhe' ordem.pedido_id %}">Atualizar andamento e entrega</a>
+    <button class="secondary" type="button" onclick="window.print()">Imprimir ordem</button>
+    {% include "gestao_orcamentos/operacao/excluir.html" with tipo_registro="producao" registro=ordem %}
+</div>
+{% endblock %}

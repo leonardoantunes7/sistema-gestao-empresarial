@@ -1,0 +1,32 @@
+{% extends "gestao_orcamentos/conta/base.html" %}
+{% load static %}
+
+{% block classe_entrada %}entrada-login{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'gestao_orcamentos/login.css' %}">{% endblock %}
+{% block marca_entrada %}
+<div class="login-identidade">
+    <img class="login-logo" src="{% static 'gestao_orcamentos/logo-gestao.jpeg' %}" alt="" width="112" height="112">
+    <div><strong>Sistema de Gestão</strong><p>Sistema de gestão</p></div>
+</div>
+{% endblock %}
+{% block cabecalho %}Entrar na sua conta{% endblock %}
+
+{% block conteudo %}
+{% for message in messages %}
+    <div class="aviso {{ message.tags }}" role="alert">{{ message }}</div>
+{% endfor %}
+
+<form method="post">
+    {% csrf_token %}
+    <div class="campo">
+        <label for="usuario">Usuário</label>
+        <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </div>
+    <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+    </div>
+    <p class="entrada-link"><a href="{% url 'recuperar_senha' %}">Esqueci minha senha</a></p>
+    <button class="botao" type="submit">Entrar {% include "gestao_orcamentos/interface/icone.html" with icone="seta" only %}</button>
+</form>
+{% endblock %}

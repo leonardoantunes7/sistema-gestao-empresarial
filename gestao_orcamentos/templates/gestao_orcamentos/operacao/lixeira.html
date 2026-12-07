@@ -1,0 +1,44 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Lixeira{% endblock %}
+{% block content %}
+<h1>Lixeira</h1>
+{% if pode_excluir_permanentemente and not windows_local %}
+<p class="muted">A exclusão permanente com cópia na Lixeira do Windows está disponível ao abrir o sistema no próprio PC em localhost.</p>
+{% endif %}
+<form method="get" class="actions">
+    <label for="tipo">Tipo de registro</label>
+    <select id="tipo" name="tipo">
+        {% for valor, nome in opcoes %}<option value="{{ valor }}"{% if valor == tipo %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+    </select>
+    <button>Filtrar</button>
+</form>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>{{ titulo }}</th><th>Ações</th></tr></thead>
+        <tbody>
+        {% for registro in pagina %}
+        <tr>
+            <td>{{ registro }}
+                {% if tipo == "clientes" %}<br><a href="{% url 'historico_cliente' registro.pk %}">Histórico de compras</a>{% endif %}
+                {% if tipo == "pedidos" %}<br>{{ registro.cliente_nome }} · R$ {{ registro.total|floatformat:"2g" }} · <a href="{% url 'pedido_detalhe' registro.pk %}">Detalhes</a>{% endif %}
+                {% if tipo == "orcamentos" %}<br>{{ registro.cliente_nome }} · <a href="{% url 'orcamento_detalhe' registro.pk %}">Detalhes</a>{% endif %}
+                {% if tipo == "despesas" %}<br>{{ registro.data|date:"d/m/Y" }} · R$ {{ registro.valor|floatformat:"2g" }}{% endif %}
+                {% if tipo == "relatorios_financeiros" %}<br>{{ registro.inicio|date:"d/m/Y" }} a {{ registro.fim|date:"d/m/Y" }}{% endif %}
+            </td>
+            <td>
+                <div class="actions">
+                    <form method="post" action="{% url 'lixeira_acao' tipo registro.pk 'restaurar' %}">
+                        {% csrf_token %}<button>Restaurar</button>
+                    </form>
+                    {% if pode_excluir_permanentemente and windows_local %}
+                        <a class="button danger" href="{% url 'lixeira_exclusao_permanente' tipo registro.pk %}">Excluir permanentemente</a>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="2">Nenhum registro na lixeira.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "gestao_orcamentos/operacao/paginacao.html" %}
+{% endblock %}

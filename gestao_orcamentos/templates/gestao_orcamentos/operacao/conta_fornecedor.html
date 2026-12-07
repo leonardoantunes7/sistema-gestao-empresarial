@@ -1,0 +1,29 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}{{ conta }}{% endblock %}
+{% block content %}
+<h1>{{ conta }}</h1>
+<a href="{% url 'contas_fornecedores' %}">Voltar às contas a pagar</a>
+<div class="card">
+    <p>{{ conta.fornecedor }} · Vencimento em {{ conta.vencimento|date:"d/m/Y" }}</p>
+    <p>Valor de R$ {{ conta.valor|floatformat:"2g" }} · Pago R$ {{ pago|floatformat:"2g" }}</p>
+    <p><strong>Saldo de R$ {{ saldo|floatformat:"2g" }}</strong></p>
+</div>
+{% if saldo %}
+    <h2>Registrar pagamento</h2>
+    {% include "gestao_orcamentos/operacao/form.html" with rotulo="Registrar pagamento" %}
+{% else %}
+    <p>Conta quitada.</p>
+{% endif %}
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Data</th><th>Valor</th><th>Observação</th></tr></thead>
+        <tbody>
+        {% for pagamento in conta.pagamentos.all %}
+            <tr><td>{{ pagamento.pago_em|date:"d/m/Y" }}</td><td>R$ {{ pagamento.valor|floatformat:"2g" }}</td><td>{{ pagamento.observacao }}</td></tr>
+        {% empty %}
+            <tr><td colspan="3">Nenhum pagamento registrado.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

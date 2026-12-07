@@ -1,0 +1,6 @@
+<a class="atalho" href="{% url rota %}">
+    <span class="atalho-icone">{% include "gestao_orcamentos/interface/icone.html" with icone=icone only %}</span>
+    <span class="atalho-seta">{% include "gestao_orcamentos/interface/icone.html" with icone="seta" only %}</span>
+    <span class="atalho-titulo">{{ rotulo }}</span>
+    {% if descricao %}<span class="atalho-descricao">{{ descricao }}</span>{% endif %}
+</a>

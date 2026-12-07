@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Entrar{% endblock %} | Sistema de Gestão</title>
+    <link rel="stylesheet" href="{% static 'gestao_orcamentos/interface.css' %}">
+    {% block head %}{% endblock %}
+    {% include "gestao_orcamentos/interface/pwa.html" %}
+</head>
+<body class="entrada {% block classe_entrada %}{% endblock %}">
+    <main class="entrada-painel">
+        <section class="entrada-marca" aria-label="Sistema de Gestão">
+            {% block marca_entrada %}
+            <div class="marca">{% include "gestao_orcamentos/interface/marca.html" %}</div>
+            <div class="chapas" aria-hidden="true"><i></i><i></i><i></i></div>
+            {% endblock %}
+        </section>
+        <section class="entrada-formulario" aria-labelledby="titulo-entrada">
+            <h1 id="titulo-entrada">{% block cabecalho %}Entrar no sistema{% endblock %}</h1>
+            {% block conteudo %}{% endblock %}
+        </section>
+    </main>
+</body>
+</html>

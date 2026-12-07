@@ -1,0 +1,106 @@
+{% extends "gestao_orcamentos/interface/base.html" %}
+
+{% block titulo %}Clientes{% endblock %}
+{% block area %}Cadastros{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <div>
+        <h1>Clientes</h1>
+        <p>Consulte cadastros e históricos de compras.</p>
+    </div>
+    <div class="acoes">
+        <a href="{% url 'lixeira' %}?tipo=clientes" class="botao botao-secundario">Abrir lixeira</a>
+        <a href="{% url 'cadastro_cliente' %}" class="botao">+ Novo cliente</a>
+    </div>
+</header>
+
+<section class="painel-bloco" aria-labelledby="titulo-lista">
+    <h2 id="titulo-lista">Clientes cadastrados</h2>
+    <form method="get" class="pesquisa" role="search">
+        <input type="search" name="busca" aria-label="Pesquisar clientes" placeholder="Nome ou telefone" value="{{ busca }}">
+        <button class="botao" type="submit">Pesquisar</button>
+        {% if busca %}<a class="botao botao-secundario" href="{% url 'atendimento' %}">Limpar busca</a>{% endif %}
+    </form>
+    <div class="tabela-container" tabindex="0" role="region" aria-labelledby="titulo-lista">
+        <table class="tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Telefone</th>
+                        <th scope="col">CPF/CNPJ</th>
+                        <th scope="col">Cadastro</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for cliente in clientes %}
+
+                    <tr>
+                        <td>{{ cliente.nome }}</td>
+                        <td>{{ cliente.telefone }}</td>
+                        <td>{{ cliente.cpf_cnpj|default:"-" }}</td>
+                        <td>{{ cliente.data_cadastro|date:"d/m/Y" }}</td>
+
+                        <td>
+                            <div class="acoes">
+                                <a href="{% url 'historico_cliente' cliente.pk %}" class="botao botao-editar">Histórico de compras</a>
+                                <a
+                                    href="{% url 'editar_cliente' cliente.id %}"
+                                    class="botao botao-editar"
+                                >
+                                    Editar
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'excluir_cliente' cliente.id %}"
+                                    onsubmit="return confirmarExclusao(this);"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="botao botao-excluir"
+                                    >
+                                        Excluir
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="vazio">
+                            {% if busca %}Nenhum cliente corresponde à busca.{% else %}Nenhum cliente cadastrado.{% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+        function confirmarExclusao(formulario) {
+            const linha = formulario.closest('tr');
+            const nomeCliente = linha.cells[0].textContent.trim();
+
+            return confirm(
+                'Deseja realmente excluir o cliente "' +
+                nomeCliente +
+                '"?\n\nO cliente será removido da lista, ' +
+                'mas seus dados serão preservados no sistema.'
+            );
+        }
+    </script>
+{% endblock %}

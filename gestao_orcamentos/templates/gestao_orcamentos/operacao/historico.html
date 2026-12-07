@@ -1,0 +1,22 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% block titulo %}Histórico de compras{% endblock %}
+{% block content %}
+<h1>Histórico de compras</h1>
+<p>{{ cliente.nome }}{% if not cliente.ativo %} · Cliente na lixeira{% endif %}</p>
+<div class="card scroll">
+    <table>
+        <thead><tr><th>Pedido</th><th>Data</th><th>Situação</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for pedido in pagina %}
+        <tr>
+            <td><a href="{% url 'pedido_detalhe' pedido.pk %}">{{ pedido }}</a></td>
+            <td>{{ pedido.criado_em|date:"d/m/Y" }}</td>
+            <td>{{ pedido.get_status_display }}{% if pedido.na_lixeira %} · Na lixeira{% endif %}</td>
+            <td>R$ {{ pedido.total|floatformat:"2g" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4">Nenhum pedido registrado para este cliente.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "gestao_orcamentos/operacao/paginacao.html" %}
+{% endblock %}

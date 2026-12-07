@@ -1,0 +1,38 @@
+{% extends "gestao_orcamentos/comercial/base.html" %}
+{% load static %}
+{% block titulo %}Visão do estoque{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'gestao_orcamentos/estoque-saldos.css' %}?v=2">
+{% endblock %}
+{% block content %}
+<div class="saldos-pagina">
+    <a class="saldos-voltar" href="{% url 'estoque' %}">← Voltar ao estoque</a>
+    <header class="saldos-cabecalho">
+        <div>
+            <h1>Quantidade na loja</h1>
+            <p>Consulte o saldo de todos os materiais em metros ou peças.</p>
+        </div>
+        <div class="saldos-atualizacao">
+            <a class="button secondary" href="{% url 'estoque_saldos' %}" id="atualizar-saldos">Atualizar saldos</a>
+            <small id="horario-saldos" hidden></small>
+        </div>
+    </header>
+    <div class="saldos-controles" id="saldos-controles" hidden>
+        <div class="field saldos-busca">
+            <label for="procurar-saldo">Buscar material, CT ou tabela</label>
+            <input type="search" id="procurar-saldo" autocomplete="off" aria-controls="saldos-conteudo">
+        </div>
+        <div class="saldos-filtros" role="group" aria-label="Filtrar por situação">
+            <button type="button" class="secondary" data-situacao="todos" aria-pressed="true">Todos</button>
+            <button type="button" class="secondary" data-situacao="disponivel" aria-pressed="false">Com saldo</button>
+            <button type="button" class="secondary" data-situacao="zerado" aria-pressed="false">Zerados</button>
+            <button type="button" class="secondary" data-situacao="pendente" aria-pressed="false">A contar</button>
+        </div>
+    </div>
+    <div id="saldos-conteudo" data-atualizacao="{% url 'estoque_saldos' %}?parcial=1">{% include "gestao_orcamentos/operacao/estoque_saldos_conteudo.html" %}</div>
+    <p class="saldos-vazio" id="saldos-sem-resultado" hidden>Nenhum material encontrado com esses filtros.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'gestao_orcamentos/estoque-saldos.js' %}?v=2" defer></script>
+{% endblock %}
