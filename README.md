@@ -41,3 +41,24 @@ A configuração local gera uma chave temporária quando DJANGO_SECRET_KEY não 
 - 136 testes automatizados aprovados.
 - Validacao das configuracoes do Django sem erros.
 - Controle de versao com Git.
+
+## Demonstracao do sistema
+
+### Tela de login
+![Login](docs/imagens/login.png)
+
+### Painel principal
+![Painel](docs/imagens/painel.png)
+
+### Cadastro de clientes
+![Clientes](docs/imagens/clientes.png)
+
+### Gestao de orcamentos
+![Orcamentos](docs/imagens/orcamentos.png)
+
+### Controle de estoque
+![Estoque](docs/imagens/estoque.png)
+
+### Gestao financeira
+![Financeiro](docs/imagens/financeiro.png)
+
